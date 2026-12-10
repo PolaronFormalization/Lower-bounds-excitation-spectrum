@@ -1,0 +1,7 @@
+.lake/
+verification/build.log
+verification/result.json
+__pycache__/
+.DS_Store
+verification/result.tmp
+*.pyc
