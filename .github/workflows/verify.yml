@@ -20,6 +20,19 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+
+      - name: Free disk space
+        run: |
+          echo "Disk space before cleanup:"
+          df -h
+          sudo rm -rf /usr/local/lib/android
+          sudo rm -rf /usr/share/dotnet
+          sudo rm -rf /opt/ghc
+          sudo rm -rf /usr/local/.ghcup
+          sudo apt-get clean
+          echo "Disk space after cleanup:"
+          df -h
+
       - name: Install pinned Lean and mathlib cache
         uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1
         with:
@@ -29,8 +42,13 @@ jobs:
           lint: false
           use-mathlib-cache: true
           use-github-cache: false
+
+      - name: Check disk space after installation
+        run: df -h
+
       - name: Build all four libraries and audit the proofs
         run: python3 scripts/verify.py --clean
+
       - name: Save verification records
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
