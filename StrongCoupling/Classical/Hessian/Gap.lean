@@ -154,11 +154,11 @@ private theorem complex_quartic_kernel (z : WeakSpace 1)
   exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨j,rfl⟩)
 
 private def fixedSpace : Submodule ℝ F :=
-  (ContinuousLinearMap.id ℝ F - hessian).ker
+  hessian.ker
 
-private lemma fixed_eq (η : fixedSpace) : hessian η.val = η.val := by
+private lemma fixed_eq (η : fixedSpace) : responseOperator η.val = η.val := by
   have h := η.property
-  change η.val - hessian η.val = 0 at h
+  change η.val - responseOperator η.val = 0 at h
   exact (sub_eq_zero.mp h).symm
 
 private lemma response_mem_translation (η : fixedSpace) :
@@ -173,7 +173,7 @@ private lemma response_mem_translation (η : fixedSpace) :
   have hn := quadraticForm_nonneg w hor
   have hs := hessian_electron_square w hw η.val
   rw [← quadraticForm_eq_constrained] at hs
-  simp only [w, neg_add_cancel, electronForm_zero, zero_add,
+  simp only [w, neg_add_cancel, electronForm_zero, zero_add, hessian_quadratic,
     fixed_eq η, real_inner_self_eq_norm_sq, sub_self] at hs
   have hz : quadraticForm w = 0 := by
     nlinarith [sq_nonneg ‖hessianRealFieldInclusion η.val -
@@ -193,16 +193,16 @@ private lemma kernelResponse_injective : Function.Injective kernelResponse := by
   have hz : electronResponse (η.val - ζ.val) = 0 := by
     rw [map_sub]
     exact sub_eq_zero.mpr hr
-  have hk : hessian (η.val - ζ.val) = η.val - ζ.val := by
+  have hk : responseOperator (η.val - ζ.val) = η.val - ζ.val := by
     rw [map_sub, fixed_eq η, fixed_eq ζ]
-  have hd := hessian_diagonal (η.val - ζ.val)
+  have hd := responseOperator_diagonal (η.val - ζ.val)
   rw [hk, hz, electronForm_zero, real_inner_self_eq_norm_sq] at hd
   have hv : η.val - ζ.val = 0 := norm_eq_zero.mp (sq_eq_zero_iff.mp hd)
   exact Subtype.ext (sub_eq_zero.mp hv)
 
 /-- The kernel of I − K on real fields is exactly the translation space. -/
 theorem hessian_kernel_eq_translationSpace :
-    (ContinuousLinearMap.id ℝ F - hessian).ker = hessianTranslationSpace := by
+    hessian.ker = hessianTranslationSpace := by
   have : FiniteDimensional ℝ fixedSpace := FiniteDimensional.of_injective
     kernelResponse kernelResponse_injective
   have hdim : Module.finrank ℝ fixedSpace ≤ 3 :=
@@ -226,12 +226,10 @@ namespace StrongCoupling.Pekar
 local notation "F" => Lp ℝ 2 (volume : Measure ℝ³)
 
 /-- The concrete positive complement satisfies its precise norm/form bound. -/
-theorem hessian_complement_norm_sq_le (x : F) :
-    ‖x - hessian x‖ ^ 2 ≤
-      ‖ContinuousLinearMap.id ℝ F - hessian‖ *
-        ⟪x - hessian x, x⟫_ℝ := by
-  let A := ContinuousLinearMap.id ℝ F - hessian
-  have hA : A.IsPositive := hessian_complement_positive
+theorem hessian_norm_sq_le (x : F) :
+    ‖hessian x‖ ^ 2 ≤ ‖hessian‖ * ⟪hessian x, x⟫_ℝ := by
+  let A := hessian
+  have hA : A.IsPositive := hessian_positive
   let B : LinearMap.BilinForm ℝ F :=
     { toFun := fun x =>
         { toFun := fun y => ⟪A x,y⟫_ℝ
@@ -278,21 +276,21 @@ theorem hessian_complement_norm_sq_le (x : F) :
 private abbrev complementSpace := hessianTranslationSpaceᗮ
 
 private lemma complement_preserved (x : F) (hx : x ∈ complementSpace) :
-    hessian x ∈ complementSpace := by
+    responseOperator x ∈ complementSpace := by
   rw [Submodule.mem_orthogonal] at hx ⊢
   intro w hw
-  have hs := hessian_traceEstimate.2.1.isSymmetric w x
-  change ⟪hessian w,x⟫_ℝ = ⟪w,hessian x⟫_ℝ at hs
-  rw [← hs, hessian_eq_self_on_translationSpace w hw]
+  have hs := responseOperator_traceEstimate.2.1.isSymmetric w x
+  change ⟪responseOperator w,x⟫_ℝ = ⟪w,responseOperator x⟫_ℝ at hs
+  rw [← hs, responseOperator_eq_self_on_translationSpace w hw]
   exact hx w hw
 
 private def complementRestriction : complementSpace →L[ℝ] complementSpace :=
-  hessian.restrict complement_preserved
+  responseOperator.restrict complement_preserved
 
 private lemma complementRestriction_compact : IsCompactOperator complementRestriction := by
-  change IsCompactOperator (hessian.toLinearMap.restrict complement_preserved)
-  exact IsCompactOperator.restrict (f := hessian.toLinearMap)
-    hessian_traceEstimate.1 complement_preserved
+  change IsCompactOperator (responseOperator.toLinearMap.restrict complement_preserved)
+  exact IsCompactOperator.restrict (f := responseOperator.toLinearMap)
+    responseOperator_traceEstimate.1 complement_preserved
       hessianTranslationSpace.isClosed_orthogonal
 
 private lemma complementRestriction_no_one :
@@ -300,10 +298,10 @@ private lemma complementRestriction_no_one :
   intro he
   obtain ⟨x,hx⟩ := he.exists_hasEigenvector
   have hf := congrArg (fun y : complementSpace => y.val) hx.apply_eq_smul
-  change hessian x.val = (1 : ℝ) • x.val at hf
+  change responseOperator x.val = (1 : ℝ) • x.val at hf
   rw [one_smul] at hf
-  have hk : x.val ∈ (ContinuousLinearMap.id ℝ F - hessian).ker := by
-    change x.val - hessian x.val = 0
+  have hk : x.val ∈ hessian.ker := by
+    change x.val - responseOperator x.val = 0
     rw [hf,sub_self]
   rw [hessian_kernel_eq_translationSpace] at hk
   have hh := (hessianTranslationSpace.mem_orthogonal x.val).mp x.property x.val hk
@@ -315,10 +313,10 @@ private lemma complementRestriction_no_one :
 obtained from the compact restriction, with no supplied spectral gap. -/
 theorem hessian_complement_gap :
     ∃ κ : ℝ, 0 < κ ∧ ∀ x : F, x ∈ hessianTranslationSpaceᗮ →
-      κ * ‖x‖ ^ 2 ≤ ‖x‖ ^ 2 - ⟪x,hessian x⟫_ℝ := by
+      κ * ‖x‖ ^ 2 ≤ ⟪x, hessian x⟫_ℝ := by
   obtain ⟨C,hC⟩ := IsCompactOperator.antilipschitz_of_not_hasEigenvalue
     complementRestriction_compact (by norm_num : (1 : ℝ) ≠ 0) complementRestriction_no_one
-  let A := ContinuousLinearMap.id ℝ F - hessian
+  let A := hessian
   let c : ℝ := (C : ℝ) + 1
   let M : ℝ := ‖A‖ + 1
   have hc : 0 < c := by dsimp only [c]; positivity
@@ -331,15 +329,15 @@ theorem hessian_complement_gap :
     have hh := hC.le_mul_dist x 0
     have hh' : ‖x‖ ≤ (C : ℝ) * ‖complementRestriction x - x‖ := by
       simpa using hh
-    change ‖y‖ ≤ (C : ℝ) * ‖hessian y - y‖ at hh'
-    change ‖y‖ ≤ (C : ℝ) * ‖y-hessian y‖
+    change ‖y‖ ≤ (C : ℝ) * ‖responseOperator y - y‖ at hh'
+    change ‖y‖ ≤ (C : ℝ) * ‖y-responseOperator y‖
     simpa only [norm_sub_rev] using hh'
   have hb' : ‖y‖ ≤ c * ‖A y‖ :=
     hb.trans (mul_le_mul_of_nonneg_right (by dsimp only [c]; linarith) (norm_nonneg _))
   have hs := mul_self_le_mul_self (norm_nonneg y) hb'
   have hs' : ‖y‖ ^ 2 ≤ c ^ 2 * ‖A y‖ ^ 2 := by nlinarith only [hs]
-  have hq : 0 ≤ ⟪A y,y⟫_ℝ := hessian_complement_positive.inner_nonneg_left y
-  have hn := hessian_complement_norm_sq_le y
+  have hq : 0 ≤ ⟪A y,y⟫_ℝ := hessian_positive.inner_nonneg_left y
+  have hn := hessian_norm_sq_le y
   change ‖A y‖ ^ 2 ≤ ‖A‖ * ⟪A y,y⟫_ℝ at hn
   have hn' : ‖A y‖ ^ 2 ≤ M * ⟪A y,y⟫_ℝ :=
     hn.trans (mul_le_mul_of_nonneg_right (by dsimp only [M]; linarith) hq)
@@ -348,9 +346,7 @@ theorem hessian_complement_gap :
       _ ≤ c ^ 2 * ‖A y‖ ^ 2 := hs'
       _ ≤ c ^ 2 * (M * ⟪A y,y⟫_ℝ) := mul_le_mul_of_nonneg_left hn' (sq_nonneg c)
       _ = _ := by ring
-  have he : ⟪A y,y⟫_ℝ = ‖y‖ ^ 2 - ⟪y,hessian y⟫_ℝ := by
-    change ⟪y-hessian y,y⟫_ℝ = _
-    rw [inner_sub_left,real_inner_self_eq_norm_sq,real_inner_comm (hessian y) y]
+  have he : ⟪A y,y⟫_ℝ = ⟪y,hessian y⟫_ℝ := real_inner_comm _ _
   rw [← he]
   exact (inv_mul_le_iff₀ hden).mpr ht
 

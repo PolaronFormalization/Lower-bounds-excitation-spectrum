@@ -4,7 +4,7 @@ public import Mathlib.MeasureTheory.Group.Measure
 public import StrongCoupling.Classical.Hessian.Operator.Definition
 
 /-!
-# Injectivity of the Hessian operator
+# Injectivity of the response operator K
 -/
 
 @[expose] public section
@@ -43,11 +43,11 @@ open MeasureTheory
 open scoped InnerProductSpace
 namespace StrongCoupling.Pekar
 
-theorem hessian_zero_response
+theorem responseOperator_zero_response
     (η : Lp ℝ 2 (volume : Measure ℝ³))
-    (hK : hessian η = 0) : electronResponse η = 0 := by
+    (hK : responseOperator η = 0) : electronResponse η = 0 := by
   have hm := electronResponse_mem η
-  have hd := hessian_diagonal η
+  have hd := responseOperator_diagonal η
   rw [hK, inner_zero_right] at hd
   obtain ⟨c, C, hc, hC, hco⟩ := exists_electronForm_h1_equivalence
     centeredMinimizer centeredMinimizer_mass centeredMinimizer_energy
@@ -121,9 +121,9 @@ open MeasureTheory
 open scoped InnerProductSpace
 namespace StrongCoupling.Pekar
 
-theorem hessian_zero_forcing_ground
+theorem responseOperator_zero_forcing_ground
     (η : Lp ℝ 2 (volume : Measure ℝ³))
-    (hK : hessian η = 0) :
+    (hK : responseOperator η = 0) :
     ∃ c : ℂ, hessianForcing η =
       c • centeredMinimizer.val (MultiIndex.zero 1) := by
   let ψ := centeredMinimizer.val (MultiIndex.zero 1)
@@ -147,7 +147,7 @@ theorem hessian_zero_forcing_ground
     hessianRealProfile_ae
   have hRf : R f = 0 := by
     change (electronResponse η).val (MultiIndex.zero 1) = 0
-    rw [hessian_zero_response η hK]
+    rw [responseOperator_zero_response η hK]
     rfl
   have hRψ : R ψ = 0 := chosenReducedInverse_ground_zero
   have hRsub : R (f - c • ψ) = 0 := by
@@ -197,9 +197,9 @@ theorem chosenReducedInverseH1_injective :
   apply chosenReducedInverse_injective
   exact congrArg (fun h : WeakSpace 1 => h.val (MultiIndex.zero 1)) he
 
-/-- A zero chosen-Hessian vector is zero, on the real field space. -/
-theorem hessian_eq_zero (η : F) (hK : hessian η = 0) : η = 0 := by
-  obtain ⟨c,hf⟩ := hessian_zero_forcing_ground η hK
+/-- The response operator K has trivial kernel on the real field space. -/
+theorem responseOperator_eq_zero (η : F) (hK : responseOperator η = 0) : η = 0 := by
+  obtain ⟨c,hf⟩ := responseOperator_zero_forcing_ground η hK
   let ψ := centeredMinimizer.val (MultiIndex.zero 1)
   let v := sobolevOperator (hessianRealFieldInclusion η)
   let P := hessianRieszProduct centeredRepresentative centeredRepresentative_memLp_three
@@ -247,10 +247,10 @@ theorem hessian_eq_zero (η : F) (hK : hessian η = 0) : η = 0 := by
   apply norm_eq_zero.mp
   rw [← norm_hessianRealFieldInclusion,hη,norm_zero]
 
-theorem hessian_injective : Function.Injective hessian := by
+theorem responseOperator_injective : Function.Injective responseOperator := by
   intro η ζ hEq
-  have hz : hessian (η-ζ) = 0 := by rw [map_sub,hEq,sub_self]
-  exact sub_eq_zero.mp (hessian_eq_zero (η-ζ) hz)
+  have hz : responseOperator (η-ζ) = 0 := by rw [map_sub,hEq,sub_self]
+  exact sub_eq_zero.mp (responseOperator_eq_zero (η-ζ) hz)
 
 end StrongCoupling.Pekar
 

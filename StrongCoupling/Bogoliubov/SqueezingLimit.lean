@@ -13,7 +13,7 @@ The occupation matrix of each finite squeezing factors over the first
 internal modes. Its residual occupations, including the translation
 directions, are unchanged. Beyond the support of a fixed input occupation,
 each extension of the cutoff multiplies the existing coefficients by a
-product of vacuum overlaps. Summability of the Hessian eigenvalues
+product of vacuum overlaps. Summability of the internal eigenvalues of K
 controls these products in both directions.
 -/
 
@@ -55,8 +55,8 @@ theorem finiteSqueezing_coefficient (M : ℕ) (x y : (Fin 3 ⊕ ℕ) →₀ ℕ)
     (occupationFockHilbertBasis hessianComplexBasis).repr
       (finiteSqueezing M (occupationFockHilbertBasis hessianComplexBasis x)) y =
     (if residualOccupation M y = residualOccupation M x then (1 : ℂ) else 0) *
-      ∏ n ∈ Finset.range M, oneModeDilationUnitary (internalHessianEigenvalue n)
-        (internalHessianEigenvalue_lt_one n) (lp.single 2 (x (Sum.inr n)) (1 : ℂ))
+      ∏ n ∈ Finset.range M, oneModeDilationUnitary (internalResponseEigenvalue n)
+        (internalResponseEigenvalue_lt_one n) (lp.single 2 (x (Sum.inr n)) (1 : ℂ))
           (y (Sum.inr n)) := by
   have h := finiteModePhysicalDilation_occupation_profile (finiteModeBasis M)
     (finiteModeCoupling M) (finiteModeCoupling_lt_one M)
@@ -84,8 +84,8 @@ theorem finiteSqueezing_symm_coefficient (M : ℕ) (x y : (Fin 3 ⊕ ℕ) →₀
     (occupationFockHilbertBasis hessianComplexBasis).repr
       ((finiteSqueezing M).symm (occupationFockHilbertBasis hessianComplexBasis x)) y =
     (if residualOccupation M y = residualOccupation M x then (1 : ℂ) else 0) *
-      ∏ n ∈ Finset.range M, (oneModeDilationUnitary (internalHessianEigenvalue n)
-        (internalHessianEigenvalue_lt_one n)).symm (lp.single 2 (x (Sum.inr n)) (1 : ℂ))
+      ∏ n ∈ Finset.range M, (oneModeDilationUnitary (internalResponseEigenvalue n)
+        (internalResponseEigenvalue_lt_one n)).symm (lp.single 2 (x (Sum.inr n)) (1 : ℂ))
           (y (Sum.inr n)) := by
   have h := congrArg (starRingEnd ℂ) (finiteSqueezing_coefficient M y x)
   rw [HilbertBasis.repr_apply_apply, inner_conj_symm, LinearIsometryEquiv.inner_map_eq_flip,
@@ -123,7 +123,7 @@ private theorem eventually_internal_vacuum (x : (Fin 3 ⊕ ℕ) →₀ ℕ) :
 private theorem cauchySeq_of_squeezing_profile
     (D : ℕ → OneModeCoordinates ≃ₗᵢ[ℂ] OneModeCoordinates)
     (U : ℕ → Space ≃ₗᵢ[ℂ] Space)
-    (hD : ∀ n, ‖1 - D n (lp.single 2 0 (1 : ℂ)) 0‖ ≤ internalHessianEigenvalue n)
+    (hD : ∀ n, ‖1 - D n (lp.single 2 0 (1 : ℂ)) 0‖ ≤ internalResponseEigenvalue n)
     (hU : ∀ (M : ℕ) (x y : (Fin 3 ⊕ ℕ) →₀ ℕ),
       (occupationFockHilbertBasis hessianComplexBasis).repr
         (U M (occupationFockHilbertBasis hessianComplexBasis x)) y =
@@ -137,7 +137,7 @@ private theorem cauchySeq_of_squeezing_profile
     apply le_trans (lp.norm_apply_le_norm (by norm_num) _ _)
     rw [LinearIsometryEquiv.norm_map, lp.norm_single (by norm_num), norm_one]
   have hsum : Summable (fun n => ‖1 - a n‖) :=
-    internalHessianEigenvalue_summable.of_nonneg_of_le (fun _ => norm_nonneg _) hD
+    internalResponseEigenvalue_summable.of_nonneg_of_le (fun _ => norm_nonneg _) hD
   obtain ⟨r, hr, hz⟩ := exists_prod_tail_bound a ha hsum
   apply cauchySeq_of_matrix_tail _ U x (fun M N => ∏ n ∈ Finset.Ico M N, a n) r hr hz
   filter_upwards [eventually_internal_vacuum x] with M hx
@@ -166,14 +166,14 @@ theorem exists_squeezing :
   apply exists_unitary_limit_of_cauchy_basis
     (occupationFockHilbertBasis hessianComplexBasis) finiteSqueezing
   · exact cauchySeq_of_squeezing_profile
-      (fun n => oneModeDilationUnitary (internalHessianEigenvalue n)
-        (internalHessianEigenvalue_lt_one n)) finiteSqueezing
-      (fun n => oneModeDilation_vacuum_bound _ (internalHessianEigenvalue_pos n).le _)
+      (fun n => oneModeDilationUnitary (internalResponseEigenvalue n)
+        (internalResponseEigenvalue_lt_one n)) finiteSqueezing
+      (fun n => oneModeDilation_vacuum_bound _ (internalResponseEigenvalue_pos n).le _)
       finiteSqueezing_coefficient
   · exact cauchySeq_of_squeezing_profile
-      (fun n => (oneModeDilationUnitary (internalHessianEigenvalue n)
-        (internalHessianEigenvalue_lt_one n)).symm) (fun M => (finiteSqueezing M).symm)
-      (fun n => oneModeInverseDilation_vacuum_bound _ (internalHessianEigenvalue_pos n).le _)
+      (fun n => (oneModeDilationUnitary (internalResponseEigenvalue n)
+        (internalResponseEigenvalue_lt_one n)).symm) (fun M => (finiteSqueezing M).symm)
+      (fun n => oneModeInverseDilation_vacuum_bound _ (internalResponseEigenvalue_pos n).le _)
       finiteSqueezing_symm_coefficient
 
 /-- The squeezing unitary acting on all internal modes of the physical Fock space. -/

@@ -8,7 +8,7 @@ public import StrongCoupling.Analysis.Compactness.WeakMaps
 # Squeezing preserves the number form domain
 
 The finite-mode graph estimates have a common bound controlled by the
-Hessian trace and the lowest internal frequency. Bounded sequences in
+trace of K on the internal modes and the lowest internal frequency. Bounded sequences in
 graph coordinates have weakly convergent subsequences. Strong convergence
 in Fock space identifies their images under the number embedding. Applying
 this argument in both directions gives a continuous linear equivalence on
@@ -32,18 +32,18 @@ def squeezingGraphBound : ℝ :=
 
 private theorem frequency_factor_le (n : ℕ) :
     max 1 (max (internalModeFrequency n) (internalModeFrequency n)⁻¹) ≤
-      Real.exp (internalHessianEigenvalue n / internalModeFrequency 0) := by
+      Real.exp (internalResponseEigenvalue n / internalModeFrequency 0) := by
   have hn := internalModeFrequency_pos n
   have h₀ := internalModeFrequency_pos 0
-  have hk := internalHessianEigenvalue_pos n
-  have hone : 1 ≤ Real.exp (internalHessianEigenvalue n / internalModeFrequency 0) :=
+  have hk := internalResponseEigenvalue_pos n
+  have hone : 1 ≤ Real.exp (internalResponseEigenvalue n / internalModeFrequency 0) :=
     Real.one_le_exp (by positivity)
   refine max_le hone (max_le ((internalModeFrequency_lt_one n).le.trans hone) ?_)
   calc
     _ = (1 - internalModeFrequency n) / internalModeFrequency n + 1 := by
       field_simp
       ring
-    _ ≤ internalHessianEigenvalue n / internalModeFrequency 0 + 1 := by
+    _ ≤ internalResponseEigenvalue n / internalModeFrequency 0 + 1 := by
       refine add_le_add_left (div_le_div₀ hk.le (internalModeFrequency_defect_bound n).2 h₀ ?_) _
       exact internalModeFrequency_monotone (Nat.zero_le n)
     _ ≤ _ := Real.add_one_le_exp _
@@ -54,15 +54,15 @@ theorem finiteSqueezing_product_le (M : ℕ) :
       (Real.sqrt (1 - finiteModeCoupling M i))⁻¹)) ≤ squeezingGraphBound ^ 2 := by
   rw [squeezingGraphBound, Real.sq_sqrt (Real.exp_pos _).le]
   calc
-    _ ≤ ∏ i : Fin M, Real.exp (internalHessianEigenvalue i.val / internalModeFrequency 0) :=
+    _ ≤ ∏ i : Fin M, Real.exp (internalResponseEigenvalue i.val / internalModeFrequency 0) :=
       Finset.prod_le_prod₀ (fun _ _ => zero_le_one.trans (le_max_left _ _))
         (fun i _ => frequency_factor_le i.val)
     _ ≤ _ := by
-      rw [← Real.exp_sum, ← Finset.sum_div, ← Finset.sum_range internalHessianEigenvalue]
+      rw [← Real.exp_sum, ← Finset.sum_div, ← Finset.sum_range internalResponseEigenvalue]
       apply Real.exp_le_exp.mpr
       exact div_le_div_of_nonneg_right
-        (internalHessianEigenvalue_summable.sum_le_tsum _ (fun n _ =>
-          (internalHessianEigenvalue_pos n).le)) (internalModeFrequency_pos 0).le
+        (internalResponseEigenvalue_summable.sum_le_tsum _ (fun n _ =>
+          (internalResponseEigenvalue_pos n).le)) (internalModeFrequency_pos 0).le
 
 private theorem graph_norm_bound (M : ℕ) (u v : Space)
     (h : ‖v‖ ^ 2 ≤ (∏ i : Fin M, max 1 (max (Real.sqrt (1 - finiteModeCoupling M i))

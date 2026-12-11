@@ -41,45 +41,49 @@ open scoped InnerProductSpace ENNReal NNReal
 namespace StrongCoupling.Pekar
 local notation "F" => Lp ℝ 2 (volume : Measure ℝ³)
 
-/-- Only the already defined real K is complexified; the physical V map stays real-linear. -/
-def complexHessian : L²₃ →L[ℂ] L²₃ :=
-  complexify hessian
+/-- The complexification of the real response operator K. -/
+def complexResponseOperator : L²₃ →L[ℂ] L²₃ :=
+  complexify responseOperator
 
-lemma complexHessian_positive : complexHessian.IsPositive :=
-  isPositive_complexify _ hessian_traceEstimate.2.1
+lemma complexResponseOperator_positive : complexResponseOperator.IsPositive :=
+  isPositive_complexify _ responseOperator_traceEstimate.2.1
+
+/-- The Pekar field Hessian on complex L². -/
+def complexHessian : L²₃ →L[ℂ] L²₃ :=
+  ContinuousLinearMap.id ℂ L²₃ - complexResponseOperator
 
 /-- The internal eigenfrequencies ν_j of the source, indexed from zero. -/
-def internalModeFrequency (n : ℕ) : ℝ := Real.sqrt (1-internalHessianEigenvalue n)
+def internalModeFrequency (n : ℕ) : ℝ := Real.sqrt (1-internalResponseEigenvalue n)
 
 lemma internalModeFrequency_pos (n : ℕ) : 0 < internalModeFrequency n :=
-  Real.sqrt_pos.mpr (sub_pos.mpr (internalHessianEigenvalue_lt_one n))
+  Real.sqrt_pos.mpr (sub_pos.mpr (internalResponseEigenvalue_lt_one n))
 
 lemma internalModeFrequency_sq (n : ℕ) :
-    internalModeFrequency n ^ 2 = 1-internalHessianEigenvalue n :=
-  Real.sq_sqrt (sub_nonneg.mpr (internalHessianEigenvalue_lt_one n).le)
+    internalModeFrequency n ^ 2 = 1-internalResponseEigenvalue n :=
+  Real.sq_sqrt (sub_nonneg.mpr (internalResponseEigenvalue_lt_one n).le)
 
 lemma internalModeFrequency_lt_one (n : ℕ) : internalModeFrequency n < 1 := by
   have hp := internalModeFrequency_pos n
   have hs := internalModeFrequency_sq n
-  have hk := internalHessianEigenvalue_pos n
+  have hk := internalResponseEigenvalue_pos n
   nlinarith
 
 lemma internalModeFrequency_monotone : Monotone internalModeFrequency := by
   intro i j hij
-  exact Real.sqrt_le_sqrt (sub_le_sub_left (internalHessianEigenvalue_antitone hij) 1)
+  exact Real.sqrt_le_sqrt (sub_le_sub_left (internalResponseEigenvalue_antitone hij) 1)
 
 lemma internalModeFrequency_tendsto_one : Tendsto internalModeFrequency atTop (nhds 1) := by
-  have hk : Tendsto (fun n => (1 : ℝ)-internalHessianEigenvalue n) atTop (nhds 1) := by
+  have hk : Tendsto (fun n => (1 : ℝ)-internalResponseEigenvalue n) atTop (nhds 1) := by
     simpa only [sub_zero] using
       ((tendsto_const_nhds : Tendsto (fun _ : ℕ => (1 : ℝ)) atTop (nhds 1)).sub
-        internalHessianEigenvalue_tendsto_zero)
+        internalResponseEigenvalue_tendsto_zero)
   have ht := (Real.continuous_sqrt.tendsto 1).comp hk
-  change Tendsto (fun n => Real.sqrt (1-internalHessianEigenvalue n)) atTop (nhds 1)
+  change Tendsto (fun n => Real.sqrt (1-internalResponseEigenvalue n)) atTop (nhds 1)
   simpa only [Function.comp_def,Real.sqrt_one] using ht
 
 lemma internalModeFrequency_defect_bound (n : ℕ) :
     0 ≤ 1-internalModeFrequency n ∧
-      1-internalModeFrequency n ≤ internalHessianEigenvalue n := by
+      1-internalModeFrequency n ≤ internalResponseEigenvalue n := by
   have hp := internalModeFrequency_pos n
   have hu := internalModeFrequency_lt_one n
   have hs := internalModeFrequency_sq n
@@ -87,7 +91,7 @@ lemma internalModeFrequency_defect_bound (n : ℕ) :
 
 lemma internalModeFrequency_defect_summable : Summable (fun n => 1-internalModeFrequency n) :=
   Summable.of_nonneg_of_le (fun n => (internalModeFrequency_defect_bound n).1)
-    (fun n => (internalModeFrequency_defect_bound n).2) internalHessianEigenvalue_summable
+    (fun n => (internalModeFrequency_defect_bound n).2) internalResponseEigenvalue_summable
 
 /-- The single real family consisting of the literal τ modes and internal basis. -/
 def hessianRealFamily : Fin 3 ⊕ ℕ → F :=
@@ -191,51 +195,51 @@ lemma complexHessianSquareRoot_norm_le_one : ‖complexHessianSquareRoot‖ ≤ 
   (hessianComplexBasis.weightedDiagonal_norm_le _).trans (hessianRootWeights_norm_le ℂ)
 
 /-- All original K eigenvalues, translations included. -/
-def hessianEigenvalueWeight : Fin 3 ⊕ ℕ → ℝ := Sum.elim (fun _ => 1) internalHessianEigenvalue
+def responseEigenvalueWeight : Fin 3 ⊕ ℕ → ℝ := Sum.elim (fun _ => 1) internalResponseEigenvalue
 
-lemma hessian_realBasis (i : Fin 3 ⊕ ℕ) :
-    hessian (hessianRealBasis i) = hessianEigenvalueWeight i • hessianRealBasis i := by
+lemma responseOperator_realBasis (i : Fin 3 ⊕ ℕ) :
+    responseOperator (hessianRealBasis i) = responseEigenvalueWeight i • hessianRealBasis i := by
   rcases i with j|n
-  · simpa only [hessianRealBasis_apply,hessianRealFamily,hessianEigenvalueWeight,
+  · simpa only [hessianRealBasis_apply,hessianRealFamily,responseEigenvalueWeight,
       Sum.elim_inl,one_smul] using fieldTranslationMode_eigenvector j
-  · simpa only [hessianRealBasis_apply,hessianRealFamily,hessianEigenvalueWeight,
-      Sum.elim_inr] using internalHessianBasis_eigenvector n
+  · simpa only [hessianRealBasis_apply,hessianRealFamily,responseEigenvalueWeight,
+      Sum.elim_inr] using internalResponseOperator_basis n
 
-lemma complexHessian_basis (i : Fin 3 ⊕ ℕ) :
-    complexHessian (hessianComplexBasis i) =
-      (hessianEigenvalueWeight i : ℂ) • hessianComplexBasis i := by
-  simp only [hessianComplexBasis_apply,hessianComplexFamily,complexHessian,
+lemma complexResponseOperator_basis (i : Fin 3 ⊕ ℕ) :
+    complexResponseOperator (hessianComplexBasis i) =
+      (responseEigenvalueWeight i : ℂ) • hessianComplexBasis i := by
+  simp only [hessianComplexBasis_apply,hessianComplexFamily,complexResponseOperator,
     complexify_inclusion]
-  have he := hessian_realBasis i
+  have he := responseOperator_realBasis i
   simp only [hessianRealBasis_apply] at he
   rw [he]
   exact hessianRealFieldInclusion.map_smul _ _
 
 lemma hessianRootWeight_sq (i : Fin 3 ⊕ ℕ) :
-    hessianRootWeight i ^ 2 = 1-hessianEigenvalueWeight i := by
+    hessianRootWeight i ^ 2 = 1-responseEigenvalueWeight i := by
   rcases i with j|n
-  · norm_num [hessianRootWeight,hessianEigenvalueWeight]
+  · norm_num [hessianRootWeight,responseEigenvalueWeight]
   · exact internalModeFrequency_sq n
 
-/-- The real diagonal construction squares to the I−K. -/
+/-- The real diagonal construction squares to the field Hessian. -/
 theorem realHessianSquareRoot_sq :
-    realHessianSquareRoot.comp realHessianSquareRoot =
-      ContinuousLinearMap.id ℝ F - hessian := by
+    realHessianSquareRoot.comp realHessianSquareRoot = hessian := by
+  unfold hessian
   apply hessianRealBasis.ext_on_hilbertBasis
   intro i
   simp only [ContinuousLinearMap.comp_apply,realHessianSquareRoot_basis,map_smul,smul_smul,
-    sub_apply,ContinuousLinearMap.id_apply,hessian_realBasis]
+    sub_apply,ContinuousLinearMap.id_apply,responseOperator_realBasis]
   rw [← pow_two,hessianRootWeight_sq,sub_smul,one_smul]
 
 /-- The same operator identity on the complex field. -/
 theorem complexHessianSquareRoot_sq :
-    complexHessianSquareRoot.comp complexHessianSquareRoot =
-      ContinuousLinearMap.id ℂ L²₃ - complexHessian := by
+    complexHessianSquareRoot.comp complexHessianSquareRoot = complexHessian := by
+  unfold complexHessian
   apply hessianComplexBasis.ext_on_hilbertBasis
   intro i
   simp only [ContinuousLinearMap.comp_apply,complexHessianSquareRoot_basis,map_smul,smul_smul,
-    sub_apply,ContinuousLinearMap.id_apply,complexHessian_basis]
-  have he : (hessianRootWeight i : ℂ) ^ 2 = 1-(hessianEigenvalueWeight i : ℂ) := by
+    sub_apply,ContinuousLinearMap.id_apply,complexResponseOperator_basis]
+  have he : (hessianRootWeight i : ℂ) ^ 2 = 1-(responseEigenvalueWeight i : ℂ) := by
     exact_mod_cast hessianRootWeight_sq i
   rw [← pow_two,he,sub_smul,one_smul]
 
@@ -277,7 +281,7 @@ private lemma positive_squareRoot_eigenvector {𝕜 H : Type*} [RCLike 𝕜]
 /-- Unique positive square root on the complex field. -/
 theorem complexHessianSquareRoot_unique
     (T : L²₃ →L[ℂ] L²₃) (hT : T.IsPositive)
-    (hTsq : T.comp T = ContinuousLinearMap.id ℂ L²₃ - complexHessian) :
+    (hTsq : T.comp T = complexHessian) :
     T = complexHessianSquareRoot := by
   apply hessianComplexBasis.ext_on_hilbertBasis
   intro i
@@ -286,11 +290,11 @@ theorem complexHessianSquareRoot_unique
       ((hessianRootWeight i ^ 2 : ℝ) : ℂ) • hessianComplexBasis i := by
     have he := congrArg (fun B : L²₃ →L[ℂ] L²₃ => B (hessianComplexBasis i)) hTsq
     change T (T (hessianComplexBasis i)) =
-      hessianComplexBasis i-complexHessian (hessianComplexBasis i) at he
-    rw [complexHessian_basis] at he
+      hessianComplexBasis i-complexResponseOperator (hessianComplexBasis i) at he
+    rw [complexResponseOperator_basis] at he
     rw [hessianRootWeight_sq]
     calc
-      _ = hessianComplexBasis i - (hessianEigenvalueWeight i : ℂ) • hessianComplexBasis i := he
+      _ = hessianComplexBasis i - (responseEigenvalueWeight i : ℂ) • hessianComplexBasis i := he
       _ = _ := by rw [Complex.ofReal_sub,Complex.ofReal_one,sub_smul,one_smul]
   exact positive_squareRoot_eigenvector (𝕜 := ℂ) T hT _
     (hessianRootWeight_nonneg i) _ hsq
@@ -320,6 +324,14 @@ private lemma complexification_id :
   rw [complexify_apply]
   exact (eq_realPart_add_I_smul_imaginaryPart f).symm
 
+lemma hessian_complexification : complexify hessian = complexHessian := by
+  unfold hessian complexHessian complexResponseOperator
+  rw [complexification_sub, complexification_id]
+
+lemma complexHessian_positive : complexHessian.IsPositive := by
+  rw [← hessian_complexification]
+  exact isPositive_complexify _ hessian_positive
+
 lemma realHessianSquareRoot_complexification :
     complexify realHessianSquareRoot = complexHessianSquareRoot := by
   apply hessianComplexBasis.ext_on_hilbertBasis
@@ -334,12 +346,10 @@ lemma realHessianSquareRoot_complexification :
 /-- Real uniqueness follows by the proved complexification, without assuming
 a real CFC instance or an additional domain/spectral input. -/
 theorem realHessianSquareRoot_unique (T : F →L[ℝ] F) (hT : T.IsPositive)
-    (hTsq : T.comp T = ContinuousLinearMap.id ℝ F - hessian) :
+    (hTsq : T.comp T = hessian) :
     T = realHessianSquareRoot := by
-  have hsq : (complexify T).comp (complexify T) =
-      ContinuousLinearMap.id ℂ L²₃ - complexHessian := by
-    rw [← complexification_comp,hTsq,complexification_sub,complexification_id]
-    rfl
+  have hsq : (complexify T).comp (complexify T) = complexHessian := by
+    rw [← complexification_comp, hTsq, hessian_complexification]
   have he := complexHessianSquareRoot_unique (complexify T)
     (isPositive_complexify T hT) hsq
   rw [← realHessianSquareRoot_complexification] at he

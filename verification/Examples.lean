@@ -20,6 +20,23 @@ import ExcitationLowerBound.Reduction
 #check StrongCoupling.Pekar.global_electron_stability
 #check StrongCoupling.Pekar.global_field_stability
 
+-- The response K fixes translations. The field Hessian I − K annihilates them.
+section
+open StrongCoupling.Pekar
+
+example : hessian = ContinuousLinearMap.id ℝ _ - responseOperator := rfl
+example : complexHessian = ContinuousLinearMap.id ℂ _ - complexResponseOperator := rfl
+example : Function.Injective responseOperator := responseOperator_injective
+example : hessian.IsPositive := hessian_positive
+example : hessian.ker = hessianTranslationSpace := hessian_kernel_eq_translationSpace
+example : complexHessian.IsPositive := complexHessian_positive
+example : realHessianSquareRoot.comp realHessianSquareRoot = hessian :=
+  realHessianSquareRoot_sq
+example : complexHessianSquareRoot.comp complexHessianSquareRoot = complexHessian :=
+  complexHessianSquareRoot_sq
+
+end
+
 open StrongCoupling.Hamiltonian
 
 #check fiber_isSelfAdjoint
@@ -37,7 +54,7 @@ open StrongCoupling.Bogoliubov
 #check quadraticForm_diagonal_eq_series
 #check quadratic_variational_identity
 #check quadratic_levels
-#check sqrt_sub_complexHessian_add_translationProjection_basis
+#check sqrt_complexHessian_add_translationProjection_basis
 #check diagonalization
 #check quadraticHamiltonian_domain_iff
 #check bogoliubov_transformation

@@ -225,20 +225,20 @@ def pekarHessianResponseColumn (i : Fin 3 ⊕ ℕ) : StrongCoupling.Pekar.electr
 theorem pekarHessianResponseColumn_gram (i j : Fin 3 ⊕ ℕ) :
     StrongCoupling.Pekar.electronSesq StrongCoupling.Pekar.centeredMinimizer StrongCoupling.Pekar.centeredMinimizer_mass StrongCoupling.Pekar.centeredMinimizer_energy
       (pekarHessianResponseColumn i).val (pekarHessianResponseColumn j).val=
-      if i=j then (StrongCoupling.Pekar.hessianEigenvalueWeight j:ℂ) else 0 := by
+      if i=j then (StrongCoupling.Pekar.responseEigenvalueWeight j:ℂ) else 0 := by
   change StrongCoupling.Pekar.electronSesq _ _ _ (StrongCoupling.Pekar.electronResponse (StrongCoupling.Pekar.hessianRealBasis i))
     (StrongCoupling.Pekar.electronResponse (StrongCoupling.Pekar.hessianRealBasis j))=_
-  rw [pekarChosenElectronResponse_complex_gram,StrongCoupling.Pekar.hessian_realBasis,inner_smul_right]
+  rw [pekarChosenElectronResponse_complex_gram,StrongCoupling.Pekar.responseOperator_realBasis,inner_smul_right]
   by_cases hij : i=j
   · subst j
     rw [ite_eq_left rfl,inner_self_eq_norm_sq_to_K,StrongCoupling.Pekar.hessianRealBasis.orthonormal.norm_eq_one]
     norm_num
   · rw [ite_eq_right hij,StrongCoupling.Pekar.hessianRealBasis.orthonormal.inner_eq_zero hij,mul_zero,Complex.ofReal_zero]
 
-lemma pekarHessianEigenvalueWeight_pos (i : Fin 3 ⊕ ℕ) : 0 < StrongCoupling.Pekar.hessianEigenvalueWeight i := by
+lemma pekarResponseEigenvalueWeight_pos (i : Fin 3 ⊕ ℕ) : 0 < StrongCoupling.Pekar.responseEigenvalueWeight i := by
   rcases i with j|n
   · exact zero_lt_one
-  · exact StrongCoupling.Pekar.internalHessianEigenvalue_pos n
+  · exact StrongCoupling.Pekar.internalResponseEigenvalue_pos n
 
 end Spatial.Analysis
 
@@ -254,7 +254,7 @@ namespace Spatial.Analysis
 open Spatial.Bosons
 
 lemma pekarHessianResponseColumn_energy (i : Fin 3 ⊕ ℕ) :
-    StrongCoupling.Pekar.electronForm StrongCoupling.Pekar.centeredMinimizer (pekarHessianResponseColumn i).val=StrongCoupling.Pekar.hessianEigenvalueWeight i := by
+    StrongCoupling.Pekar.electronForm StrongCoupling.Pekar.centeredMinimizer (pekarHessianResponseColumn i).val=StrongCoupling.Pekar.responseEigenvalueWeight i := by
   have h := congrArg Complex.re (pekarHessianResponseColumn_gram i i)
   simpa only [ite_eq_left rfl,ite_true,StrongCoupling.Pekar.electronSesq_re_self,Complex.ofReal_re] using h
 
@@ -276,14 +276,14 @@ the normalization, including the translation modes with eigenvalue one. -/
 def pekarResponseTensorIsometry {J : Type*} (b : HilbertBasis J ℂ BosonicFockSpace)
     (i : Fin 3 ⊕ ℕ) : BosonicFockSpace →ₗᵢ[ℂ] PekarElectronFockEnergySpace J where
   toLinearMap :=
-    ((((Real.sqrt (StrongCoupling.Pekar.hessianEigenvalueWeight i))⁻¹:ℝ):ℂ) •
+    ((((Real.sqrt (StrongCoupling.Pekar.responseEigenvalueWeight i))⁻¹:ℝ):ℂ) •
       pekarElectronFockEnergyTensorMap b (pekarHessianResponseColumn i)).toLinearMap
   norm_map' v := by
-    change ‖(((Real.sqrt (StrongCoupling.Pekar.hessianEigenvalueWeight i))⁻¹:ℝ):ℂ) •
+    change ‖(((Real.sqrt (StrongCoupling.Pekar.responseEigenvalueWeight i))⁻¹:ℝ):ℂ) •
       pekarElectronFockEnergyTensor b (pekarHessianResponseColumn i) v‖ = ‖v‖
     rw [norm_smul,Complex.norm_real,Real.norm_of_nonneg (by positivity),
       pekarElectronFockEnergyTensor_norm,pekarHessianResponseColumn_energy]
-    have hp := Real.sqrt_pos.2 (pekarHessianEigenvalueWeight_pos i)
+    have hp := Real.sqrt_pos.2 (pekarResponseEigenvalueWeight_pos i)
     rw [←mul_assoc,inv_mul_cancel₀ hp.ne',one_mul]
 
 /-- Different true response columns remain orthogonal even when their
@@ -292,9 +292,9 @@ theorem pekarResponseTensorIsometry_orthogonal {J : Type*} (b : HilbertBasis J �
     OrthogonalFamily ℂ (fun _ : Fin 3 ⊕ ℕ => BosonicFockSpace) (pekarResponseTensorIsometry b) := by
   intro i j hij v w
   change inner ℂ
-    (((((Real.sqrt (StrongCoupling.Pekar.hessianEigenvalueWeight i))⁻¹:ℝ):ℂ)) •
+    (((((Real.sqrt (StrongCoupling.Pekar.responseEigenvalueWeight i))⁻¹:ℝ):ℂ)) •
       pekarElectronFockEnergyTensor b (pekarHessianResponseColumn i) v)
-    (((((Real.sqrt (StrongCoupling.Pekar.hessianEigenvalueWeight j))⁻¹:ℝ):ℂ)) •
+    (((((Real.sqrt (StrongCoupling.Pekar.responseEigenvalueWeight j))⁻¹:ℝ):ℂ)) •
       pekarElectronFockEnergyTensor b (pekarHessianResponseColumn j) w)=0
   rw [inner_smul_left,inner_smul_right,pekarElectronFockEnergyTensor_inner_form,
     pekarHessianResponseColumn_gram,ite_eq_right hij]
@@ -398,16 +398,16 @@ complete original electron-energy coefficient Hilbert sum. -/
 def pekarElectronEnergyFieldMap : PhononNumberFormGraph →L[ℂ]
     PekarElectronFockEnergySpace ((Fin 3 ⊕ ℕ) →₀ ℕ) :=
   (-1/2:ℂ) • (pekarResponseEnergyEmbedding.toContinuousLinearMap.comp
-    (weightedFieldVectorMap StrongCoupling.Pekar.hessianComplexBasis StrongCoupling.Pekar.hessianEigenvalueWeight
-      (fun i => (pekarHessianEigenvalueWeight_pos i).le) StrongCoupling.Pekar.hessianEigenvalueWeight_hasSum.summable))
+    (weightedFieldVectorMap StrongCoupling.Pekar.hessianComplexBasis StrongCoupling.Pekar.responseEigenvalueWeight
+      (fun i => (pekarResponseEigenvalueWeight_pos i).le) StrongCoupling.Pekar.responseEigenvalueWeight_hasSum.summable))
 
 /-- Exact source norm identity; neither a truncation nor a norm-bound packet. -/
 theorem pekarElectronEnergyFieldMap_norm_sq (u : PhononNumberFormGraph) :
     ‖pekarElectronEnergyFieldMap u‖^2=
-      (1/4:ℝ)*weightedFieldEnergy StrongCoupling.Pekar.hessianComplexBasis StrongCoupling.Pekar.hessianEigenvalueWeight u := by
+      (1/4:ℝ)*weightedFieldEnergy StrongCoupling.Pekar.hessianComplexBasis StrongCoupling.Pekar.responseEigenvalueWeight u := by
   change ‖(-1/2:ℂ) • pekarResponseEnergyEmbedding
-    (weightedFieldVector StrongCoupling.Pekar.hessianComplexBasis StrongCoupling.Pekar.hessianEigenvalueWeight
-      (fun i => (pekarHessianEigenvalueWeight_pos i).le) StrongCoupling.Pekar.hessianEigenvalueWeight_hasSum.summable u)‖^2=_
+    (weightedFieldVector StrongCoupling.Pekar.hessianComplexBasis StrongCoupling.Pekar.responseEigenvalueWeight
+      (fun i => (pekarResponseEigenvalueWeight_pos i).le) StrongCoupling.Pekar.responseEigenvalueWeight_hasSum.summable u)‖^2=_
   rw [norm_smul,mul_pow,pekarResponseEnergyEmbedding.norm_map,weightedFieldVector_norm_sq]
   norm_num
 

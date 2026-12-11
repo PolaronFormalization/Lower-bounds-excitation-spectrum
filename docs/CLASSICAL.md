@@ -12,6 +12,8 @@ open StrongCoupling.Pekar
 
 #check joint_minimizer_iff
 #check global_electron_stability
+#check responseOperator
+#check hessian
 #check hessian_electron_square
 #check hessian_kernel_eq_translationSpace
 #check bogoliubovCorrection_eq_series
@@ -60,7 +62,8 @@ includes three estimates useful for trial states.
 ## Hessian and internal modes
 
 In [`StrongCoupling.Classical.Hessian`](../StrongCoupling/Classical/Hessian.lean),
-`hessian` is the positive compact response operator $K$ on real $L^2$.
+`responseOperator` is the positive compact response operator $K$ on real
+$L^2$ and `hessian` is the Pekar field Hessian $I-K$.
 For a real field direction $\eta$ and an electron variation
 `h ∈ electronOrthogonal centeredMinimizer`, `hessian_electron_square`
 splits the joint quadratic coefficient into
@@ -70,8 +73,9 @@ the first term. The lemma `electronResponse_mem` gives the required orthogonalit
 
 The theorem `hessian_kernel_eq_translationSpace` identifies the kernel of
 $I-K$ with the three translation directions. On their orthogonal complement,
-`internalFieldSpace`, the basis `internalHessianBasis` diagonalizes $K$.
-The eigenvalues $\kappa_j$ (`internalHessianEigenvalue j`) are nonincreasing.
+`internalFieldSpace`, the restriction of $K$ is `internalResponseOperator`.
+The basis `internalHessianBasis` diagonalizes both $K$ and $I-K$ on this space.
+The eigenvalues $\kappa_j$ of $K$ (`internalResponseEigenvalue j`) are nonincreasing.
 The frequencies $\nu_j=\sqrt{1-\kappa_j}$ (`internalModeFrequency j`) start at
 index zero.
 

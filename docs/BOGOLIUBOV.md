@@ -77,10 +77,12 @@ proves invariance of $D(N^{1/2})$ and continuity in both directions for the grap
 
 With $\Pi$ the projection onto translations, the
 [frequency operator](../StrongCoupling/Bogoliubov/DiagonalEnergy.lean) is
-$S_0=\sqrt{I-K+\Pi}=\sqrt{I-K}+\Pi$. Its frequencies $\omega_i$ are one
-on the three translations and $\sqrt{1-\kappa_i}$ on internal modes.
-The lemma `sqrt_sub_complexHessian_add_translationProjection_basis`
-computes this square root on every basis vector.
+$S_0=\sqrt{I-K+\Pi}=\sqrt{I-K}+\Pi$. The theorem
+`sqrt_complexHessian_add_translationProjection` proves this identity for
+the positive square root of `complexHessian + complexTranslationProjection`.
+The theorem `sqrt_complexHessian_add_translationProjection_basis` gives the
+frequencies $\omega_i$ on each basis vector. They are one on the three
+translations and $\sqrt{1-\kappa_i}$ on internal modes.
 
 For any complex one-particle vector $f$ and every $u\in D(N^{1/2})$,
 [`bogoliubov_transformation`](../StrongCoupling/Bogoliubov/Canonical.lean) gives

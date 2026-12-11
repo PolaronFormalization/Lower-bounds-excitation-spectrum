@@ -85,34 +85,43 @@ lemma electronResponse_apply (η : F) :
 
 /-- The positive response operator K on real L². The quadratic term in the field energy
 involves I − K. -/
-def hessian : F →L[ℝ] F :=
-  hessianRealGramOperator centeredMinimizer centeredMinimizer_mass
+def responseOperator : F →L[ℝ] F :=
+  realResponseGramOperator centeredMinimizer centeredMinimizer_mass
     centeredMinimizer_energy hessianRealProfile hessianRealProfile_contDiff
     hessianRealProfile_pos hessianRealProfile_ae centeredRepresentative
     centeredRepresentative_memLp_three
 
-lemma hessian_gram (η ζ : F) :
-    ⟪η, hessian ζ⟫_ℝ =
+/-- The Pekar field Hessian I − K at the centered minimizer. -/
+def hessian : F →L[ℝ] F :=
+  ContinuousLinearMap.id ℝ F - responseOperator
+
+lemma hessian_quadratic (η : F) :
+    ⟪η, hessian η⟫_ℝ = ‖η‖ ^ 2 - ⟪η, responseOperator η⟫_ℝ := by
+  change ⟪η, η - responseOperator η⟫_ℝ = _
+  rw [inner_sub_right, real_inner_self_eq_norm_sq]
+
+lemma responseOperator_gram (η ζ : F) :
+    ⟪η, responseOperator ζ⟫_ℝ =
       (electronSesq centeredMinimizer centeredMinimizer_mass centeredMinimizer_energy
         (electronResponse η) (electronResponse ζ)).re :=
-  hessianRealGramOperator_pairing centeredMinimizer centeredMinimizer_mass
+  realResponseGramOperator_pairing centeredMinimizer centeredMinimizer_mass
     centeredMinimizer_energy hessianRealProfile hessianRealProfile_contDiff
     hessianRealProfile_pos hessianRealProfile_ae centeredRepresentative
     centeredRepresentative_memLp_three η ζ
 
-lemma hessian_diagonal (η : F) :
-    ⟪η, hessian η⟫_ℝ =
+lemma responseOperator_diagonal (η : F) :
+    ⟪η, responseOperator η⟫_ℝ =
       electronForm centeredMinimizer (electronResponse η) :=
-  hessianRealGramOperator_diagonal centeredMinimizer centeredMinimizer_mass
+  realResponseGramOperator_diagonal centeredMinimizer centeredMinimizer_mass
     centeredMinimizer_energy hessianRealProfile hessianRealProfile_contDiff
     hessianRealProfile_pos hessianRealProfile_ae centeredRepresentative
     centeredRepresentative_memLp_three η
 
 /-- The response operator K is compact and positive with finite positive trace. -/
-theorem hessian_traceEstimate :
-    IsCompactOperator hessian ∧ hessian.IsPositive ∧
-      hessianPositiveTrace hessian ≠ (⊤ : ℝ≥0∞) :=
-  hessianTraceEstimate centeredMinimizer centeredMinimizer_mass
+theorem responseOperator_traceEstimate :
+    IsCompactOperator responseOperator ∧ responseOperator.IsPositive ∧
+      hessianPositiveTrace responseOperator ≠ (⊤ : ℝ≥0∞) :=
+  responseTraceEstimate centeredMinimizer centeredMinimizer_mass
     centeredMinimizer_energy hessianRealProfile hessianRealProfile_contDiff
     hessianRealProfile_pos hessianRealProfile_ae centeredRepresentative
     centeredRepresentative_memLp_three centeredRepresentative_integrable
@@ -120,12 +129,12 @@ theorem hessian_traceEstimate :
 
 /-- The trace bounds the sum of the eigenvalues of every orthonormal family, including
 multiplicities. -/
-theorem hessian_eigenvalues_summable
+theorem responseOperator_eigenvalues_summable
     (e : ℕ → F) (he : Orthonormal ℝ e) (lam : ℕ → ℝ)
-    (hlam : ∀ j, hessian (e j) = lam j • e j) :
+    (hlam : ∀ j, responseOperator (e j) = lam j • e j) :
     (∀ j, 0 ≤ lam j) ∧ Summable lam ∧ (∑' j, lam j) ≤
-      (hessianPositiveTrace hessian).toReal :=
-  hessianRealGramOperator_eigenvalues_summable centeredMinimizer centeredMinimizer_mass
+      (hessianPositiveTrace responseOperator).toReal :=
+  realResponseGramOperator_eigenvalues_summable centeredMinimizer centeredMinimizer_mass
     centeredMinimizer_energy hessianRealProfile hessianRealProfile_contDiff
     hessianRealProfile_pos hessianRealProfile_ae centeredRepresentative
     centeredRepresentative_memLp_three centeredRepresentative_integrable
@@ -191,16 +200,14 @@ private lemma chosen_orthogonal_real (h : WeakSpace 1)
   have hc := (mem_electronOrthogonal centeredMinimizer h).mp hh
   rw [real_inner_comm, chosen_square_real_inner_eq_re, hc, Complex.zero_re]
 
-/-- The joint quadratic form splits into an electron square and the field quadratic form for I
-− K. -/
+/-- The joint second variation splits into an electron square and the field Hessian form. -/
 theorem hessian_electron_square (h : WeakSpace 1)
     (hh : h ∈ electronOrthogonal centeredMinimizer) (η : F) :
     electronVariationQuadratic centeredMinimizer h -
         3 * massEnergy 1 * ‖h.val (MultiIndex.zero 1)‖ ^ 2 +
         ‖hessianRealFieldInclusion η -
           (2 : ℝ) • crossDensityField centeredMinimizer h‖ ^ 2 =
-      electronForm centeredMinimizer (h + electronResponse η) +
-        ‖η‖ ^ 2 - ⟪η, hessian η⟫_ℝ := by
+      electronForm centeredMinimizer (h + electronResponse η) + ⟪η, hessian η⟫_ℝ := by
   let f := hessianForcing η
   have ht : reducedInverseH1 centeredMinimizer centeredMinimizer_mass
       centeredMinimizer_energy hessianRealProfile hessianRealProfile_contDiff
@@ -233,38 +240,38 @@ theorem hessian_electron_square (h : WeakSpace 1)
   have hj := joint_quadratic_square_identity centeredMinimizer h (hessianRealFieldInclusion η)
   change _ = electronForm centeredMinimizer h + ‖hessianRealFieldInclusion η‖ ^ 2 -
     4 * ⟪hessianRealFieldInclusion η, crossDensityField centeredMinimizer h⟫_ℝ at hj
-  rw [hj, norm_hessianRealFieldInclusion, hessian_diagonal]
+  rw [hj, norm_hessianRealFieldInclusion, hessian_quadratic, responseOperator_diagonal]
   linarith
 
 /-- K≤I follows from the proved joint second variation at h=−Tη. -/
-theorem hessian_quadratic_le_norm (η : F) :
-    ⟪η, hessian η⟫_ℝ ≤ ‖η‖ ^ 2 := by
+theorem responseOperator_quadratic_le_norm (η : F) :
+    ⟪η, responseOperator η⟫_ℝ ≤ ‖η‖ ^ 2 := by
   have hm : -electronResponse η ∈ electronOrthogonal centeredMinimizer :=
     (electronOrthogonal centeredMinimizer).neg_mem (electronResponse_mem η)
   have hn := minimizer_joint_quadratic_nonneg centeredMinimizer
     (-electronResponse η) centeredMinimizer_mass centeredMinimizer_energy
     (chosen_orthogonal_real _ hm) (hessianRealFieldInclusion η)
   have hs := hessian_electron_square (-electronResponse η) hm η
-  simp only [neg_add_cancel, electronForm_zero, zero_add] at hs
+  simp only [neg_add_cancel, electronForm_zero, zero_add, hessian_quadratic] at hs
   rw [hs] at hn
   linarith
 
 /-- The operator I − K is positive. -/
-lemma hessian_complement_positive :
-    (ContinuousLinearMap.id ℝ F - hessian).IsPositive := by
-  have hk := hessian_traceEstimate.2.1.isSymmetric
+lemma hessian_positive : hessian.IsPositive := by
+  unfold hessian
+  have hk := responseOperator_traceEstimate.2.1.isSymmetric
   refine ⟨?_, ?_⟩
   · intro η ζ
-    change ⟪η - hessian η, ζ⟫_ℝ = ⟪η, ζ - hessian ζ⟫_ℝ
+    change ⟪η - responseOperator η, ζ⟫_ℝ = ⟪η, ζ - responseOperator ζ⟫_ℝ
     have hsym := hk η ζ
-    change ⟪hessian η, ζ⟫_ℝ = ⟪η, hessian ζ⟫_ℝ at hsym
+    change ⟪responseOperator η, ζ⟫_ℝ = ⟪η, responseOperator ζ⟫_ℝ at hsym
     rw [inner_sub_left, inner_sub_right, hsym]
   · intro η
-    change 0 ≤ ⟪η - hessian η, η⟫_ℝ
+    change 0 ≤ ⟪η - responseOperator η, η⟫_ℝ
     rw [inner_sub_left, real_inner_self_eq_norm_sq]
-    have hcomm : ⟪hessian η, η⟫_ℝ = ⟪η, hessian η⟫_ℝ := real_inner_comm _ _
+    have hcomm : ⟪responseOperator η, η⟫_ℝ = ⟪η, responseOperator η⟫_ℝ := real_inner_comm _ _
     rw [hcomm]
-    exact sub_nonneg.mpr (hessian_quadratic_le_norm η)
+    exact sub_nonneg.mpr (responseOperator_quadratic_le_norm η)
 
 end StrongCoupling.Pekar
 

@@ -41,10 +41,10 @@ private theorem internal_factor (M i : ℕ) (hi : i < M) (m n : (Fin 3 ⊕ ℕ) 
     ∃ c : ℂ, ∀ x y : (Fin 3 ⊕ ℕ) →₀ ℕ,
       (∀ j, j ≠ Sum.inr i → x j = m j) → (∀ j, j ≠ Sum.inr i → y j = n j) →
       squeezingEntry (finiteSqueezing M) x y =
-        oneModeDilationUnitary (internalHessianEigenvalue i) (internalHessianEigenvalue_lt_one i)
+        oneModeDilationUnitary (internalResponseEigenvalue i) (internalResponseEigenvalue_lt_one i)
           (lp.single 2 (x (Sum.inr i)) (1 : ℂ)) (y (Sum.inr i)) * c := by
-  let d (k a b : ℕ) : ℂ := oneModeDilationUnitary (internalHessianEigenvalue k)
-    (internalHessianEigenvalue_lt_one k) (lp.single 2 a (1 : ℂ)) b
+  let d (k a b : ℕ) : ℂ := oneModeDilationUnitary (internalResponseEigenvalue k)
+    (internalResponseEigenvalue_lt_one k) (lp.single 2 a (1 : ℂ)) b
   let p (x y : (Fin 3 ⊕ ℕ) →₀ ℕ) (k : ℕ) : ℂ := d k (x (Sum.inr k)) (y (Sum.inr k))
   refine ⟨(if residualOccupation M n = residualOccupation M m then (1 : ℂ) else 0) *
     ∏ k ∈ (Finset.range M).erase i, p m n k, ?_⟩
@@ -86,8 +86,8 @@ private theorem internal_recurrence (M i : ℕ) (hi : i < M) (m n : (Fin 3 ⊕ �
     hc _ n (hplus m) (fun _ _ => rfl)]
   simp only [Finsupp.add_apply, Finsupp.tsub_apply, Finsupp.single_eq_same, ← mul_assoc,
     ← add_mul]
-  exact congrArg (fun z : ℂ => z * c) (oneModeDilation_recurrence (internalHessianEigenvalue i)
-    (internalHessianEigenvalue_lt_one i) (m (Sum.inr i)) (n (Sum.inr i)))
+  exact congrArg (fun z : ℂ => z * c) (oneModeDilation_recurrence (internalResponseEigenvalue i)
+    (internalResponseEigenvalue_lt_one i) (m (Sum.inr i)) (n (Sum.inr i)))
 
 private theorem translation_recurrence (M : ℕ) (i : Fin 3) (m n : (Fin 3 ⊕ ℕ) →₀ ℕ) :
     let j : Fin 3 ⊕ ℕ := Sum.inl i
