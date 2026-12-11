@@ -89,10 +89,6 @@ supplied explicitly through the proof argument `hα`, as required by
 the definition of `fiberLevel`. This imposes no additional mathematical
 restriction.
 
-An equivalent formulation of the theorem in the original units of
-[PolaronLibrary](https://github.com/PolaronFormalization/PolaronLibrary)
-is given in [`library_excitation_lower_bound`](ExcitationLowerBound/Main.lean).
-
 To facilitate mathematical inspection of the main theorem, we explain
 below the definitions of the Hamiltonian and its min–max values, the
 Pekar energy, the Bogoliubov correction and the internal excitation energies.
@@ -256,7 +252,7 @@ Thus, for $n\geq1$, `fiberLevel α hα P n` represents the min–max value
 \mu_n(H_\alpha(P))=
 \inf_{\substack{V\subset Q(H_\alpha(P))\\ \dim_{\mathbb C}V=n}}
 \sup_{\substack{u\in V\\ \lVert u\rVert_{\mathcal F}=1}}
-q_{\alpha,P}[u].
+q_{\alpha,P}[u],
 ```
 
 where $Q(H_\alpha(P))$ is the form domain and
@@ -313,6 +309,7 @@ as `fieldEnergy`. Its infimum is identified with the Pekar energy by
 ```lean
 theorem sInf_fieldEnergy : sInf (Set.range fieldEnergy) = massEnergy 1
 ```
+
 ### Hessian and Bogoliubov correction
 
 Let $\psi$ denote the centered positive Pekar electron minimizer and
@@ -382,12 +379,13 @@ completes the square in the electronic perturbation and shows that
 the resulting quadratic form in the field perturbation $\eta$ is
 $\langle\eta,(I-K)\eta\rangle$. The Pekar Hessian is consequently defined by
 
-
 ```lean
 def hessian : F →L[ℝ] F :=
   ContinuousLinearMap.id ℝ F - responseOperator
 ```
 
+Here `ContinuousLinearMap.id ℝ F` denotes the identity operator on
+the real field space `F`.
 The complexification of this operator is `complexHessian`
 (see [`hessian_complexification`](StrongCoupling/Classical/Hessian/SquareRoot.lean)).
 Its positive square root is constructed using the Hessian eigenbasis in
@@ -421,14 +419,14 @@ $$
 c_{\mathrm{Bog}}=\frac12\mathrm{Tr}(\sqrt{I-K}-I).
 $$
 
-The corresponding series representation is
-established in
+Finiteness of the trace is established by
+[`response_and_defect_traces_finite`](StrongCoupling/Classical/Hessian/Trace.lean#L185),
+and the corresponding series representation by
 [`bogoliubovCorrection_eq_series`](StrongCoupling/Classical/Hessian/Trace.lean).
 
 ### Internal excitation energies
 
-Let $\Pi$ denote the orthogonal projection onto the kernel of the
-Pekar Hessian,
+The kernel of the Pekar Hessian is
 
 $$
 \ker(I-K)=\mathrm{span}\{\partial_1\phi,\partial_2\phi,\partial_3\phi\},
@@ -476,6 +474,7 @@ by
 def internalModeFrequency (n : ℕ) : ℝ :=
   Real.sqrt (1-internalResponseEigenvalue n)
 ```
+
 Thus $\nu_j=(1-\kappa_j)^{1/2}$ are the eigenvalues of the positive
 square root of the Hessian restricted to the internal space.
 
@@ -588,17 +587,6 @@ The `StrongCoupling` library is independent of `ExcitationLowerBound`.
 
 </details>
 
-The reusable mathematical theory can be imported separately.
-In particular, `import StrongCoupling.Classical` does not import
-Fock-space theory.
-
-Further reading guides are provided for the
-[classical theory](docs/CLASSICAL.md),
-[Bogoliubov theory](docs/BOGOLIUBOV.md)
-and [spatial theory](docs/SPATIAL.md).
-The script [`scripts/export.py`](scripts/export.py) exports selected
-parts of the library and their dependencies into standalone Lake projects.
-
 ## Build and verification
 
 The entire formalization compiles without `sorry` or additional axioms.
@@ -633,4 +621,3 @@ and axiom audit, are available through
 ## License
 
 [Apache 2.0](LICENSE).
-
