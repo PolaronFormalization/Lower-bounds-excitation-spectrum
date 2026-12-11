@@ -35,8 +35,8 @@ noncomputable section
 
 namespace Spatial.Bosons
 
-/-- The graph energy with arbitrary mode weights. The full Hessian and
-the internal Hessian occur separately in the translation splitting. -/
+/-- The graph energy with arbitrary mode weights. The translation splitting
+uses the weights of K and K − Π separately. -/
 def numberQuadraticEnergy {L : Type*} (b : HilbertBasis L ℂ OneBoson) (t : L → ℝ)
     (u : PhononNumberFormGraph) : ℝ :=
   ‖numberHalfMap u‖ ^ 2 - (1/4 : ℝ) * weightedFieldEnergy b t u
@@ -148,7 +148,7 @@ theorem pekarQuadraticForm_weightedInput_energy (u : PhononNumberFormGraph) :
     quadraticFieldWeight_nonneg quadraticFieldWeight_summable u).tsum_eq]
   rfl
 
-/-- The Hessian gap and trace constants carry over without any norm loss. -/
+/-- The Hessian gap and the internal trace bound for K are preserved. -/
 theorem pekarQuadraticEnergy_lower (u : PhononNumberFormGraph) :
     internalHessianFrequency ^ 2 * ‖numberHalfMap u‖ ^ 2 -
       (1/2 : ℝ) * quadraticTrace * ‖numberDomainEmbedding (1/2) (by norm_num) u‖ ^ 2 ≤

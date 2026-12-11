@@ -40,29 +40,29 @@ local notation "F" => Lp ℝ 2 (volume : Measure ℝ³)
 abbrev internalFieldSpace := hessianTranslationSpaceᗮ
 
 lemma internalFieldSpace_invariant (x : F) (hx : x ∈ internalFieldSpace) :
-    hessian x ∈ internalFieldSpace := by
+    responseOperator x ∈ internalFieldSpace := by
   rw [Submodule.mem_orthogonal] at hx ⊢
   intro w hw
-  have hs : ⟪hessian w,x⟫_ℝ = ⟪w,hessian x⟫_ℝ :=
-    hessian_traceEstimate.2.1.isSymmetric w x
-  rw [← hs,hessian_eq_self_on_translationSpace w hw]
+  have hs : ⟪responseOperator w,x⟫_ℝ = ⟪w,responseOperator x⟫_ℝ :=
+    responseOperator_traceEstimate.2.1.isSymmetric w x
+  rw [← hs,responseOperator_eq_self_on_translationSpace w hw]
   exact hx w hw
 
 /-- Restriction of the chosen field operator, not a supplied spectrum. -/
-def internalHessian : internalFieldSpace →L[ℝ] internalFieldSpace :=
-  hessian.restrict internalFieldSpace_invariant
+def internalResponseOperator : internalFieldSpace →L[ℝ] internalFieldSpace :=
+  responseOperator.restrict internalFieldSpace_invariant
 
-lemma internalHessian_positive : internalHessian.IsPositive :=
-  ⟨hessian_traceEstimate.2.1.isSymmetric.restrict_invariant
+lemma internalResponseOperator_positive : internalResponseOperator.IsPositive :=
+  ⟨responseOperator_traceEstimate.2.1.isSymmetric.restrict_invariant
     internalFieldSpace_invariant,
-    fun x => hessian_traceEstimate.2.1.2 x.val⟩
+    fun x => responseOperator_traceEstimate.2.1.2 x.val⟩
 
-lemma internalHessian_compact : IsCompactOperator internalHessian :=
-  hessian_traceEstimate.1.restrict' internalFieldSpace_invariant
+lemma internalResponseOperator_compact : IsCompactOperator internalResponseOperator :=
+  responseOperator_traceEstimate.1.restrict' internalFieldSpace_invariant
 
-lemma internalHessian_injective : Function.Injective internalHessian := by
+lemma internalResponseOperator_injective : Function.Injective internalResponseOperator := by
   intro x y h
-  exact Subtype.ext (hessian_injective (congrArg Subtype.val h))
+  exact Subtype.ext (responseOperator_injective (congrArg Subtype.val h))
 
 /-- Removing the finite translation span preserves infinite dimension. -/
 theorem internalFieldSpace_not_finiteDimensional :
@@ -84,37 +84,37 @@ theorem internalFieldSpace_not_finiteDimensional :
 /-- The total internal Hilbert basis with recursive decreasing eigenvalues. -/
 def internalHessianBasis : HilbertBasis ℕ ℝ internalFieldSpace :=
   PositiveCompactEigenfamily.hilbertBasis
-    internalHessian_positive internalHessian_compact
-    internalHessian_injective internalFieldSpace_not_finiteDimensional
+    internalResponseOperator_positive internalResponseOperator_compact
+    internalResponseOperator_injective internalFieldSpace_not_finiteDimensional
 
 /-- The κ sequence, indexed from zero in Lean. -/
-def internalHessianEigenvalue : ℕ → ℝ :=
+def internalResponseEigenvalue : ℕ → ℝ :=
   PositiveCompactEigenfamily.valueSequence
-    internalHessian_positive internalHessian_compact
-    internalHessian_injective internalFieldSpace_not_finiteDimensional
+    internalResponseOperator_positive internalResponseOperator_compact
+    internalResponseOperator_injective internalFieldSpace_not_finiteDimensional
 
-lemma internalHessianEigenvalue_pos (n : ℕ) :
-    0 < internalHessianEigenvalue n :=
+lemma internalResponseEigenvalue_pos (n : ℕ) :
+    0 < internalResponseEigenvalue n :=
   PositiveCompactEigenfamily.valueSequence_pos _ _ _ _ n
 
-lemma internalHessianEigenvalue_antitone : Antitone internalHessianEigenvalue :=
+lemma internalResponseEigenvalue_antitone : Antitone internalResponseEigenvalue :=
   PositiveCompactEigenfamily.valueSequence_antitone _ _ _ _
 
-lemma internalHessianEigenvalue_tendsto_zero :
-    Filter.Tendsto internalHessianEigenvalue Filter.atTop (nhds 0) :=
+lemma internalResponseEigenvalue_tendsto_zero :
+    Filter.Tendsto internalResponseEigenvalue Filter.atTop (nhds 0) :=
   PositiveCompactEigenfamily.valueSequence_tendsto_zero _ _ _ _
 
-lemma internalHessianBasis_eigenvector (n : ℕ) :
-    hessian (internalHessianBasis n).val =
-      internalHessianEigenvalue n • (internalHessianBasis n).val := by
+lemma internalResponseOperator_basis (n : ℕ) :
+    responseOperator (internalHessianBasis n).val =
+      internalResponseEigenvalue n • (internalHessianBasis n).val := by
   have h := PositiveCompactEigenfamily.vectorSequence_eigenvector
-    internalHessian_positive internalHessian_compact
-    internalHessian_injective internalFieldSpace_not_finiteDimensional n
-  have hb : internalHessian (internalHessianBasis n) =
-      internalHessianEigenvalue n • internalHessianBasis n := by
+    internalResponseOperator_positive internalResponseOperator_compact
+    internalResponseOperator_injective internalFieldSpace_not_finiteDimensional n
+  have hb : internalResponseOperator (internalHessianBasis n) =
+      internalResponseEigenvalue n • internalHessianBasis n := by
     simpa only [internalHessianBasis,
       PositiveCompactEigenfamily.hilbertBasis_apply,
-      internalHessianEigenvalue] using h
+      internalResponseEigenvalue] using h
   exact congrArg Subtype.val hb
 
 lemma internalHessianBasis_orthonormal :
@@ -123,19 +123,19 @@ lemma internalHessianBasis_orthonormal :
     fun _ _ h => internalHessianBasis.orthonormal.inner_eq_zero h⟩
 
 /-- No internal eigenvalue can be the translation eigenvalue one. -/
-theorem internalHessianEigenvalue_lt_one (n : ℕ) :
-    internalHessianEigenvalue n < 1 := by
+theorem internalResponseEigenvalue_lt_one (n : ℕ) :
+    internalResponseEigenvalue n < 1 := by
   let u := (internalHessianBasis n).val
   have hu : ‖u‖ = 1 := internalHessianBasis.orthonormal.norm_eq_one n
-  have he : hessian u = internalHessianEigenvalue n • u :=
-    internalHessianBasis_eigenvector n
-  have hb := hessian_quadratic_le_norm u
+  have he : responseOperator u = internalResponseEigenvalue n • u :=
+    internalResponseOperator_basis n
+  have hb := responseOperator_quadratic_le_norm u
   rw [he,inner_smul_right,real_inner_self_eq_norm_sq,hu] at hb
-  have hle : internalHessianEigenvalue n ≤ 1 := by simpa using hb
+  have hle : internalResponseEigenvalue n ≤ 1 := by simpa using hb
   by_contra hnot
-  have hvalue : internalHessianEigenvalue n = 1 := le_antisymm hle (le_of_not_gt hnot)
-  have hk : u ∈ (ContinuousLinearMap.id ℝ F - hessian).ker := by
-    change u - hessian u = 0
+  have hvalue : internalResponseEigenvalue n = 1 := le_antisymm hle (le_of_not_gt hnot)
+  have hk : u ∈ hessian.ker := by
+    change u - responseOperator u = 0
     rw [he,hvalue,one_smul,sub_self]
   rw [hessian_kernel_eq_translationSpace] at hk
   have horth := (hessianTranslationSpace.mem_orthogonal u).mp
@@ -144,30 +144,30 @@ theorem internalHessianEigenvalue_lt_one (n : ℕ) :
   norm_num at horth
 
 /-- The first internal frequency. Lean indexes the internal modes from zero. -/
-def internalHessianFrequency : ℝ := Real.sqrt (1-internalHessianEigenvalue 0)
+def internalHessianFrequency : ℝ := Real.sqrt (1-internalResponseEigenvalue 0)
 
 lemma internalHessianFrequency_pos : 0 < internalHessianFrequency :=
-  Real.sqrt_pos.mpr (sub_pos.mpr (internalHessianEigenvalue_lt_one 0))
+  Real.sqrt_pos.mpr (sub_pos.mpr (internalResponseEigenvalue_lt_one 0))
 
 /-- The precise largest-eigenvalue gap, not merely an unspecified coercivity constant. -/
 theorem internalHessian_frequency_gap (x : internalFieldSpace) :
     internalHessianFrequency ^ 2 * ‖x‖ ^ 2 ≤
-      ‖x‖ ^ 2 - ⟪x.val,hessian x.val⟫_ℝ := by
+      ‖x‖ ^ 2 - ⟪x.val,responseOperator x.val⟫_ℝ := by
   have hb := PositiveCompactEigenfamily.vectorSequence_maximal
-    internalHessian_positive internalHessian_compact
-    internalHessian_injective internalFieldSpace_not_finiteDimensional 0 x
+    internalResponseOperator_positive internalResponseOperator_compact
+    internalResponseOperator_injective internalFieldSpace_not_finiteDimensional 0 x
     (fun j hj => by omega)
-  change ⟪x.val,hessian x.val⟫_ℝ ≤
-    internalHessianEigenvalue 0 * ‖x‖ ^ 2 at hb
+  change ⟪x.val,responseOperator x.val⟫_ℝ ≤
+    internalResponseEigenvalue 0 * ‖x‖ ^ 2 at hb
   rw [internalHessianFrequency,Real.sq_sqrt
-    (sub_nonneg.mpr (internalHessianEigenvalue_lt_one 0).le)]
+    (sub_nonneg.mpr (internalResponseEigenvalue_lt_one 0).le)]
   nlinarith
 
-/-- Summability is inherited from the real Hessian column estimate. -/
-theorem internalHessianEigenvalue_summable : Summable internalHessianEigenvalue :=
-  (hessian_eigenvalues_summable
+/-- Summability follows from the column estimate for the real response operator K. -/
+theorem internalResponseEigenvalue_summable : Summable internalResponseEigenvalue :=
+  (responseOperator_eigenvalues_summable
     (fun n => (internalHessianBasis n).val) internalHessianBasis_orthonormal
-    internalHessianEigenvalue internalHessianBasis_eigenvector).2.1
+    internalResponseEigenvalue internalResponseOperator_basis).2.1
 
 /-- An orthonormal basis of the three translation modes for computing their
 trace contribution. The trace is independent of this choice. -/
@@ -178,8 +178,8 @@ def translationTraceBasis : OrthonormalBasis (Fin 3) ℝ hessianTranslationSpace
     (finCongr finrank_hessianTranslationSpace)
 
 private lemma internal_trace_finite (N : ℕ) :
-    3 + ∑ j ∈ Finset.range N, internalHessianEigenvalue j ≤
-      (hessianPositiveTrace hessian).toReal := by
+    3 + ∑ j ∈ Finset.range N, internalResponseEigenvalue j ≤
+      (hessianPositiveTrace responseOperator).toReal := by
   classical
   let e : Fin 3 ⊕ Fin N → F := Sum.elim
     (fun i => (translationTraceBasis i).val)
@@ -203,46 +203,46 @@ private lemma internal_trace_finite (N : ℕ) :
     · have h := orthonormal_iff_ite.mp internalHessianBasis_orthonormal i.val j.val
       simpa only [e,Sum.elim_inr,Sum.inr.injEq,Fin.val_inj] using h
   let q := (Fintype.equivFin (Fin 3 ⊕ Fin N)).symm
-  have hp := hessianPositiveTrace_family_le hessian (e ∘ q)
+  have hp := hessianPositiveTrace_family_le responseOperator (e ∘ q)
     (hon.comp q q.injective)
-  have hp' : ENNReal.ofReal (∑ i, ⟪e i,hessian (e i)⟫_ℝ) ≤
-      hessianPositiveTrace hessian := by
-    have hq := q.sum_comp (fun i => ⟪e i,hessian (e i)⟫_ℝ)
+  have hp' : ENNReal.ofReal (∑ i, ⟪e i,responseOperator (e i)⟫_ℝ) ≤
+      hessianPositiveTrace responseOperator := by
+    have hq := q.sum_comp (fun i => ⟪e i,responseOperator (e i)⟫_ℝ)
     simpa only [Function.comp_apply,hq] using hp
   have hleft (i : Fin 3) :
-      ⟪e (Sum.inl i),hessian (e (Sum.inl i))⟫_ℝ = 1 := by
+      ⟪e (Sum.inl i),responseOperator (e (Sum.inl i))⟫_ℝ = 1 := by
     change ⟪(translationTraceBasis i).val,
-      hessian (translationTraceBasis i).val⟫_ℝ = 1
+      responseOperator (translationTraceBasis i).val⟫_ℝ = 1
     have hn : ‖(translationTraceBasis i).val‖ = 1 :=
       translationTraceBasis.orthonormal.norm_eq_one i
-    rw [hessian_eq_self_on_translationSpace _ (translationTraceBasis i).property,
+    rw [responseOperator_eq_self_on_translationSpace _ (translationTraceBasis i).property,
       real_inner_self_eq_norm_sq,hn]
     norm_num
   have hright (i : Fin N) :
-      ⟪e (Sum.inr i),hessian (e (Sum.inr i))⟫_ℝ = internalHessianEigenvalue i.val := by
+      ⟪e (Sum.inr i),responseOperator (e (Sum.inr i))⟫_ℝ = internalResponseEigenvalue i.val := by
     change ⟪(internalHessianBasis i.val).val,
-      hessian (internalHessianBasis i.val).val⟫_ℝ = _
+      responseOperator (internalHessianBasis i.val).val⟫_ℝ = _
     have hn : ‖(internalHessianBasis i.val).val‖ = 1 :=
       internalHessianBasis.orthonormal.norm_eq_one i.val
-    rw [internalHessianBasis_eigenvector,inner_smul_right,real_inner_self_eq_norm_sq,hn]
+    rw [internalResponseOperator_basis,inner_smul_right,real_inner_self_eq_norm_sq,hn]
     simp
   rw [Fintype.sum_sum_type] at hp'
   simp_rw [hleft,hright] at hp'
   have hsum : (∑ i : Fin 3, (1 : ℝ)) = 3 := by norm_num
   rw [hsum,Fin.sum_univ_eq_sum_range] at hp'
-  have hnon : 0 ≤ 3 + ∑ j ∈ Finset.range N, internalHessianEigenvalue j := by
+  have hnon : 0 ≤ 3 + ∑ j ∈ Finset.range N, internalResponseEigenvalue j := by
     exact add_nonneg (by norm_num) (Finset.sum_nonneg fun j _ =>
-      (internalHessianEigenvalue_pos j).le)
-  have ht := ENNReal.toReal_mono hessian_traceEstimate.2.2 hp'
+      (internalResponseEigenvalue_pos j).le)
+  have ht := ENNReal.toReal_mono responseOperator_traceEstimate.2.2 hp'
   rwa [ENNReal.toReal_ofReal hnon] at ht
 
 /-- All three translation modes contribute one to the same positive trace. -/
-theorem internalHessian_trace_with_translation_modes :
-    3 + ∑' j, internalHessianEigenvalue j ≤
-      (hessianPositiveTrace hessian).toReal := by
-  have hsum : (∑' j, internalHessianEigenvalue j) ≤
-      (hessianPositiveTrace hessian).toReal - 3 := by
-    apply Real.tsum_le_of_sum_range_le (fun j => (internalHessianEigenvalue_pos j).le)
+theorem internalResponseOperator_trace_with_translation_modes :
+    3 + ∑' j, internalResponseEigenvalue j ≤
+      (hessianPositiveTrace responseOperator).toReal := by
+  have hsum : (∑' j, internalResponseEigenvalue j) ≤
+      (hessianPositiveTrace responseOperator).toReal - 3 := by
+    apply Real.tsum_le_of_sum_range_le (fun j => (internalResponseEigenvalue_pos j).le)
     intro N
     have h := internal_trace_finite N
     linarith
@@ -250,8 +250,8 @@ theorem internalHessian_trace_with_translation_modes :
 
 /-- The literal normalized translation modes belong to the K=1 space. -/
 lemma fieldTranslationMode_eigenvector (j : Fin 3) :
-    hessian (fieldTranslationMode j) = fieldTranslationMode j := by
-  apply hessian_eq_self_on_translationSpace
+    responseOperator (fieldTranslationMode j) = fieldTranslationMode j := by
+  apply responseOperator_eq_self_on_translationSpace
   rw [← span_fieldTranslationMode]
   exact Submodule.subset_span ⟨j,rfl⟩
 
@@ -336,19 +336,19 @@ theorem fieldTranslationProjection_kernel :
   · intro hx
     simp only [fieldTranslationProjection_apply,hx,zero_smul,Finset.sum_const_zero]
 
-lemma hessian_translationProjection (x : F) :
-    hessian (fieldTranslationProjection x) = fieldTranslationProjection x := by
+lemma responseOperator_translationProjection (x : F) :
+    responseOperator (fieldTranslationProjection x) = fieldTranslationProjection x := by
   simp only [fieldTranslationProjection_apply,map_sum,map_smul,
     fieldTranslationMode_eigenvector]
 
-lemma fieldTranslationProjection_hessian (x : F) :
-    fieldTranslationProjection (hessian x) = fieldTranslationProjection x := by
+lemma fieldTranslationProjection_responseOperator (x : F) :
+    fieldTranslationProjection (responseOperator x) = fieldTranslationProjection x := by
   simp only [fieldTranslationProjection_apply]
   apply Finset.sum_congr rfl
   intro j _
-  have hs : ⟪hessian (fieldTranslationMode j),x⟫_ℝ =
-      ⟪fieldTranslationMode j,hessian x⟫_ℝ :=
-    hessian_traceEstimate.2.1.isSymmetric _ _
+  have hs : ⟪responseOperator (fieldTranslationMode j),x⟫_ℝ =
+      ⟪fieldTranslationMode j,responseOperator x⟫_ℝ :=
+    responseOperator_traceEstimate.2.1.isSymmetric _ _
   rw [fieldTranslationMode_eigenvector] at hs
   rw [← hs]
 

@@ -79,38 +79,38 @@ noncomputable section
 namespace Spatial.Analysis
 open Spatial.Bosons
 
-lemma pekarHessianEigenvalueWeight_le_one (i : Fin 3 ⊕ ℕ) : StrongCoupling.Pekar.hessianEigenvalueWeight i ≤ 1 := by
+lemma pekarResponseEigenvalueWeight_le_one (i : Fin 3 ⊕ ℕ) : StrongCoupling.Pekar.responseEigenvalueWeight i ≤ 1 := by
   rcases i with j|n
   · exact le_rfl
-  · exact (StrongCoupling.Pekar.internalHessianEigenvalue_lt_one n).le
+  · exact (StrongCoupling.Pekar.internalResponseEigenvalue_lt_one n).le
 
 /-- The OLD sharp source qK bound on the same original number graph,
 with constants 4 and 2 and all three translation eigenvalues retained. -/
-theorem pekarHessianFieldEnergy_le_number_trace (u : PhononNumberFormGraph) :
-    weightedFieldEnergy StrongCoupling.Pekar.hessianComplexBasis StrongCoupling.Pekar.hessianEigenvalueWeight u ≤
-      4*‖numberHalfMap u‖^2+2*(∑' i,StrongCoupling.Pekar.hessianEigenvalueWeight i)*
+theorem pekarResponseFieldEnergy_le_number_trace (u : PhononNumberFormGraph) :
+    weightedFieldEnergy StrongCoupling.Pekar.hessianComplexBasis StrongCoupling.Pekar.responseEigenvalueWeight u ≤
+      4*‖numberHalfMap u‖^2+2*(∑' i,StrongCoupling.Pekar.responseEigenvalueWeight i)*
         ‖numberDomainEmbedding (1/2) (by norm_num) u‖^2 := by
   simpa only [mul_one] using weightedFieldEnergy_le_number_trace StrongCoupling.Pekar.hessianComplexBasis
-    StrongCoupling.Pekar.hessianEigenvalueWeight (fun i => (pekarHessianEigenvalueWeight_pos i).le)
-    StrongCoupling.Pekar.hessianEigenvalueWeight_hasSum.summable 1 (by norm_num) pekarHessianEigenvalueWeight_le_one u
+    StrongCoupling.Pekar.responseEigenvalueWeight (fun i => (pekarResponseEigenvalueWeight_pos i).le)
+    StrongCoupling.Pekar.responseEigenvalueWeight_hasSum.summable 1 (by norm_num) pekarResponseEigenvalueWeight_le_one u
 
 /-- source inverse-error absorption with the original qK and unscaled
 original graph norm; the coefficient is exactly 2C+C TrK. -/
-theorem pekarHessianFieldEnergy_inverse_loss (C θ d : ℝ) (hC : 0 ≤ C) (hd : 0 < d)
+theorem pekarResponseFieldEnergy_inverse_loss (C θ d : ℝ) (hC : 0 ≤ C) (hd : 0 < d)
     (herr : d⁻¹-1 ≤ 2*C*Real.sqrt θ) (u : PhononNumberFormGraph) :
-    weightedFieldEnergy StrongCoupling.Pekar.hessianComplexBasis StrongCoupling.Pekar.hessianEigenvalueWeight u/(4*d) ≤
-      weightedFieldEnergy StrongCoupling.Pekar.hessianComplexBasis StrongCoupling.Pekar.hessianEigenvalueWeight u/4+
-        (2*C+C*(∑' i,StrongCoupling.Pekar.hessianEigenvalueWeight i))*Real.sqrt θ*‖u‖^2 := by
-  have h := electronSquare_inverse_loss C θ d (∑' i,StrongCoupling.Pekar.hessianEigenvalueWeight i)
-    (weightedFieldEnergy StrongCoupling.Pekar.hessianComplexBasis StrongCoupling.Pekar.hessianEigenvalueWeight u)
+    weightedFieldEnergy StrongCoupling.Pekar.hessianComplexBasis StrongCoupling.Pekar.responseEigenvalueWeight u/(4*d) ≤
+      weightedFieldEnergy StrongCoupling.Pekar.hessianComplexBasis StrongCoupling.Pekar.responseEigenvalueWeight u/4+
+        (2*C+C*(∑' i,StrongCoupling.Pekar.responseEigenvalueWeight i))*Real.sqrt θ*‖u‖^2 := by
+  have h := electronSquare_inverse_loss C θ d (∑' i,StrongCoupling.Pekar.responseEigenvalueWeight i)
+    (weightedFieldEnergy StrongCoupling.Pekar.hessianComplexBasis StrongCoupling.Pekar.responseEigenvalueWeight u)
     (‖numberHalfMap u‖^2) (‖numberDomainEmbedding (1/2) (by norm_num) u‖^2)
-    hC hd (tsum_nonneg (fun i => (pekarHessianEigenvalueWeight_pos i).le))
-    (weightedFieldEnergy_nonneg StrongCoupling.Pekar.hessianComplexBasis StrongCoupling.Pekar.hessianEigenvalueWeight
-      (fun i => (pekarHessianEigenvalueWeight_pos i).le) StrongCoupling.Pekar.hessianEigenvalueWeight_hasSum.summable u)
-    (sq_nonneg _) (sq_nonneg _) herr (pekarHessianFieldEnergy_le_number_trace u)
+    hC hd (tsum_nonneg (fun i => (pekarResponseEigenvalueWeight_pos i).le))
+    (weightedFieldEnergy_nonneg StrongCoupling.Pekar.hessianComplexBasis StrongCoupling.Pekar.responseEigenvalueWeight
+      (fun i => (pekarResponseEigenvalueWeight_pos i).le) StrongCoupling.Pekar.responseEigenvalueWeight_hasSum.summable u)
+    (sq_nonneg _) (sq_nonneg _) herr (pekarResponseFieldEnergy_le_number_trace u)
   exact h.trans_eq (congrArg (fun x : ℝ =>
-    weightedFieldEnergy StrongCoupling.Pekar.hessianComplexBasis StrongCoupling.Pekar.hessianEigenvalueWeight u/4+
-      (2*C+C*(∑' i,StrongCoupling.Pekar.hessianEigenvalueWeight i))*Real.sqrt θ*x) (numberHalfGraph_norm_sq u).symm)
+    weightedFieldEnergy StrongCoupling.Pekar.hessianComplexBasis StrongCoupling.Pekar.responseEigenvalueWeight u/4+
+      (2*C+C*(∑' i,StrongCoupling.Pekar.responseEigenvalueWeight i))*Real.sqrt θ*x) (numberHalfGraph_norm_sq u).symm)
 
 end Spatial.Analysis
 
@@ -195,11 +195,11 @@ theorem pekarShiftedEnergy_projected_identity (α : ℝ) (ha : 1 ≤ α) (U : Fr
 /-- The fixed source error coefficient 2C0+C0 TrK. -/
 def pekarElectronSquareErrorConstant : ℝ :=
   2*pekarElectronDiagonalFieldConstant+
-    pekarElectronDiagonalFieldConstant*(∑' i,StrongCoupling.Pekar.hessianEigenvalueWeight i)
+    pekarElectronDiagonalFieldConstant*(∑' i,StrongCoupling.Pekar.responseEigenvalueWeight i)
 
 lemma pekarElectronSquareErrorConstant_pos : 0 < pekarElectronSquareErrorConstant := by
-  have htrace : 0 ≤ ∑' i,StrongCoupling.Pekar.hessianEigenvalueWeight i :=
-    tsum_nonneg (fun i => (pekarHessianEigenvalueWeight_pos i).le)
+  have htrace : 0 ≤ ∑' i,StrongCoupling.Pekar.responseEigenvalueWeight i :=
+    tsum_nonneg (fun i => (pekarResponseEigenvalueWeight_pos i).le)
   have hc := pekarElectronDiagonalFieldConstant_pos
   unfold pekarElectronSquareErrorConstant
   nlinarith [mul_nonneg hc.le htrace]
@@ -211,7 +211,7 @@ theorem pekarFullElectron_square_completion :
     ∃ C θ0 : ℝ, 0 < C ∧ 0 < θ0 ∧ ∀ (α θ : ℝ) (ha : 1 ≤ α) (U : FreeFormDomain),
       α⁻¹^2 ≤ θ → θ ≤ θ0 → (cutoff Sector ⌊θ*α^2⌋₊).compLp U.val=U.val →
       ‖numberHalfMap (pekarGroundNumberCoefficient U)‖^2-
-        weightedFieldEnergy StrongCoupling.Pekar.hessianComplexBasis StrongCoupling.Pekar.hessianEigenvalueWeight (pekarGroundNumberCoefficient U)/4+
+        weightedFieldEnergy StrongCoupling.Pekar.hessianComplexBasis StrongCoupling.Pekar.responseEigenvalueWeight (pekarGroundNumberCoefficient U)/4+
         ‖physicalNumberPower (1/2) (uniformRootInput (pekarExcitedFormProjection U))‖^2-
         C*Real.sqrt θ*‖pekarGroundNumberCoefficient U‖^2 ≤
       α^2*((fullSpacePhysicalForm α ha
@@ -228,7 +228,7 @@ theorem pekarFullElectron_square_completion :
   have hd : 0 < d := by dsimp [d]; linarith
   let s := pekarGroundNumberCoefficient U
   let Q := pekarExcitedFormProjection U
-  let qK := weightedFieldEnergy StrongCoupling.Pekar.hessianComplexBasis StrongCoupling.Pekar.hessianEigenvalueWeight s
+  let qK := weightedFieldEnergy StrongCoupling.Pekar.hessianComplexBasis StrongCoupling.Pekar.responseEigenvalueWeight s
   let E := fullFormElectronEnergyCoordinates b Q
   let R := pekarElectronEnergyFieldMap s
   let q := (fullSpacePhysicalForm α ha
@@ -242,7 +242,7 @@ theorem pekarFullElectron_square_completion :
     (physicalShiftedInteraction α ha StrongCoupling.Pekar.centeredField Q) ha hd rfl E R
     (pekarShiftedEnergy_projected_identity α ha U)
     (pekarExcited_shiftedInteraction_diagonal_bound α θ ha ht U hcut) hR
-  have hloss := pekarHessianFieldEnergy_inverse_loss pekarElectronDiagonalFieldConstant θ d
+  have hloss := pekarResponseFieldEnergy_inverse_loss pekarElectronDiagonalFieldConstant θ d
     pekarElectronDiagonalFieldConstant_pos.le hd herr s
   change qK/(4*d) ≤ qK/4+pekarElectronSquareErrorConstant*Real.sqrt θ*‖s‖^2 at hloss
   have hbase : ‖numberHalfMap s‖^2-qK/4+
@@ -287,7 +287,7 @@ theorem pekarElectron_coarse_comparison :
   have h := hcompare α θ ha U ht hθ hc
   have hproj := mul_le_mul_of_nonneg_left (pekarGroundNumberCoefficient_translation_le U)
     (by norm_num : 0 ≤ (1/4:ℝ))
-  have hfield := pekarHessianFieldEnergy_translation_split (pekarGroundNumberCoefficient U)
+  have hfield := pekarResponseFieldEnergy_translation_split (pekarGroundNumberCoefficient U)
   have hnumber := pekarProjection_numberHalf_norm_sq U
   have hsmall := hproj.trans hquad
   rw [hnumber] at hsmall
@@ -374,7 +374,7 @@ theorem pekarCoarse_prepared_lower_bound (D : ℝ) (hD : 0 < D) :
   obtain ⟨θq,hθq,hθq1,hqsmall⟩ := exists_electronComparison_small_parameter D hD.le
   let θ1 := min θ0 (min θn θq)
   have hθ1 : 0 < θ1 := lt_min hθ0 (lt_min hθn hθq)
-  have hT : 0 ≤ StrongCoupling.Bogoliubov.quadraticTrace := tsum_nonneg (fun n => (StrongCoupling.Pekar.internalHessianEigenvalue_pos n).le)
+  have hT : 0 ≤ StrongCoupling.Bogoliubov.quadraticTrace := tsum_nonneg (fun n => (StrongCoupling.Pekar.internalResponseEigenvalue_pos n).le)
   let C := D+StrongCoupling.Bogoliubov.quadraticTrace/2+Ce
   have hC : 0 < C := by dsimp only [C]; positivity
   refine ⟨C,θ1,hC,hθ1,?_⟩
@@ -396,7 +396,7 @@ theorem pekarCoarse_prepared_lower_bound (D : ℝ) (hD : 0 < D) :
     simpa only [one_mul] using (div_le_iff₀ hw).mp hx
   have hq' : D*Real.sqrt θ ≤ 1 := by linarith only [hq]
   have hcomp := hcompare α θ ha U ht hθ0' hc
-  have hf := pekarHessianFieldEnergy_translation_split (pekarGroundNumberCoefficient U)
+  have hf := pekarResponseFieldEnergy_translation_split (pekarGroundNumberCoefficient U)
   rw [hf] at hcomp
   have hgraph := numberHalfGraph_norm_sq (pekarGroundNumberCoefficient U)
   rw [hgraph] at hcomp

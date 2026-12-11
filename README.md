@@ -71,7 +71,7 @@ Besides the main theorem, the following mathematical results are formalized:
 | Quantitative stability of the Pekar–Choquard and field functionals | [`global_electron_stability`](StrongCoupling/Classical/Stability/Global.lean#L64); [`global_field_stability`](StrongCoupling/Classical/Stability/Field.lean#L236) |
 | Electronic spectral gap and reduced inverse | [`exists_electronForm_l2_gap`](StrongCoupling/Classical/Electron/Gap.lean#L183); [`reducedInverseH1_spec`](StrongCoupling/Classical/Electron/Response.lean#L76) |
 | Nondegeneracy of the normalized real Choquard linearization in weak form (Lenzmann) | [`unitLinearizedForm_kernel_iff`](StrongCoupling/Classical/Hessian/UnitKernel.lean#L200); [`physicalTranslationKernel_characterization`](StrongCoupling/Classical/Hessian/Scaling.lean#L384) |
-| Pekar Hessian: positivity and trace estimate for $K$, the translation kernel of $I-K$, and the gap on its orthogonal complement | [`hessian_traceEstimate`](StrongCoupling/Classical/Hessian/Operator/Definition.lean#L112); [`hessian_kernel_eq_translationSpace`](StrongCoupling/Classical/Hessian/Gap.lean#L204); [`hessian_complement_gap`](StrongCoupling/Classical/Hessian/Gap.lean#L316) |
+| Positivity and trace estimate for the response operator $K$, the translation kernel of the Pekar Hessian $I-K$, and the gap on its orthogonal complement | [`responseOperator_traceEstimate`](StrongCoupling/Classical/Hessian/Operator/Definition.lean#L121); [`hessian_kernel_eq_translationSpace`](StrongCoupling/Classical/Hessian/Gap.lean#L204); [`hessian_complement_gap`](StrongCoupling/Classical/Hessian/Gap.lean#L314) |
 | Bogoliubov transformation and unitary diagonalization of the coercive quadratic Hamiltonian | [`bogoliubov_transformation`](StrongCoupling/Bogoliubov/Canonical.lean#L52); [`diagonalization`](StrongCoupling/Bogoliubov/Diagonalization.lean#L78) |
 | Ordering of the internal occupation energies with multiplicity and identification of the quadratic min–max values | [`orderedOccupationLevels_spec`](StrongCoupling/Bogoliubov/Occupations.lean#L289); [`quadratic_levels`](StrongCoupling/Bogoliubov/Levels.lean#L40) |
 | Semiclassical estimates for finite-body observables and the Weyl-shifted number, with a common probability measure on Pekar translates (Brooks–Seiringer) | [`simultaneousPekarConcentration_cutoff`](ExcitationLowerBound/Moments/ProbabilityQuadraticBounds.lean#L174) |
@@ -330,7 +330,7 @@ is constructed variationally as
 [`reducedInverseH1`](StrongCoupling/Classical/Electron/Response.lean),
 with its defining weak equation proved in `reducedInverseH1_spec`.
 The electronic response `electronResponse η` is $R Q(V_\eta\psi)$
-(see [`electronResponse_apply`](StrongCoupling/Classical/Hessian/Operator/Definition.lean)).
+(see [`electronResponse_apply`](StrongCoupling/Classical/Hessian/Operator/Definition.lean#L78)).
 
 The response operator $K$ on real $L^2$ is characterized by
 
@@ -338,14 +338,12 @@ $$
 \langle\eta,K\zeta\rangle=\langle Q(V_\eta\psi),R Q(V_\zeta\psi)\rangle.
 $$
 
-In the current Lean sources, the declaration
-[`hessian`](StrongCoupling/Classical/Hessian/Operator/Definition.lean)
-denotes $K$, rather than the Hessian $I-K$. The Gram form identity in
-that file reads
+In [`Hessian/Operator/Definition.lean`](StrongCoupling/Classical/Hessian/Operator/Definition.lean),
+`responseOperator` denotes $K$. Its Gram form identity reads
 
 ```lean
-lemma hessian_gram (η ζ : F) :
-    ⟪η, hessian ζ⟫_ℝ =
+lemma responseOperator_gram (η ζ : F) :
+    ⟪η, responseOperator ζ⟫_ℝ =
       (electronSesq centeredMinimizer centeredMinimizer_mass centeredMinimizer_energy
         (electronResponse η) (electronResponse ζ)).re
 ```
@@ -353,14 +351,22 @@ lemma hessian_gram (η ζ : F) :
 Here `F` denotes real $L^2(\mathbb R^3)$ and `electronSesq` is the
 sesquilinear electronic form. This identity expresses the same pairing
 through the electronic responses. The theorem
-[`hessian_electron_square`](StrongCoupling/Classical/Hessian/Operator/Definition.lean)
+[`hessian_electron_square`](StrongCoupling/Classical/Hessian/Operator/Definition.lean#L204)
 splits the joint quadratic variation into the electronic square at
 $h+R Q(V_\eta\psi)$ and the field term $\langle\eta,(I-K)\eta\rangle$.
 Minimizing over the orthogonal electronic variation leaves the field
-Hessian $I-K$.
+Hessian $I-K$, defined in the same file by
 
-The positive square root of the complexification of $I-K$ is constructed in
-[`Hessian/SquareRoot.lean`](StrongCoupling/Classical/Hessian/SquareRoot.lean):
+```lean
+def hessian : F →L[ℝ] F :=
+  ContinuousLinearMap.id ℝ F - responseOperator
+```
+
+In [`Hessian/SquareRoot.lean`](StrongCoupling/Classical/Hessian/SquareRoot.lean),
+`complexResponseOperator` denotes the complexification of $K$. The lemma
+[`hessian_complexification`](StrongCoupling/Classical/Hessian/SquareRoot.lean#L327)
+identifies `complexHessian` with the complexification of $I-K$.
+Its positive square root is defined by
 
 ```lean
 def complexHessianSquareRoot : L²₃ →L[ℂ] L²₃ :=
@@ -371,8 +377,7 @@ Its defining properties are established by
 
 ```lean
 theorem complexHessianSquareRoot_sq :
-    complexHessianSquareRoot.comp complexHessianSquareRoot =
-      ContinuousLinearMap.id ℂ L²₃ - complexHessian
+    complexHessianSquareRoot.comp complexHessianSquareRoot = complexHessian
 
 lemma complexHessianSquareRoot_positive : complexHessianSquareRoot.IsPositive
 ```
@@ -393,7 +398,7 @@ c_{\mathrm{Bog}}=\tfrac12\operatorname{Tr}(\sqrt{I-K}-I).
 $$
 
 The trace is finite. The three translation modes contribute $-3/2$;
-[`bogoliubovCorrection_eq_series`](StrongCoupling/Classical/Hessian/Trace.lean)
+[`bogoliubovCorrection_eq_series`](StrongCoupling/Classical/Hessian/Trace.lean#L201)
 identifies the correction with $-3/2+\tfrac12\sum_{j\geq0}(\nu_j-1)$,
 where the internal frequencies $\nu_j$ are defined below.
 
@@ -402,7 +407,7 @@ where the internal frequencies $\nu_j$ are defined below.
 Let $\Pi$ denote the orthogonal projection onto
 $\ker(I-K)=\operatorname{span}\{\partial_i\phi:i=1,2,3\}$.
 The kernel identity is proved in
-[`Hessian/Gap.lean`](StrongCoupling/Classical/Hessian/Gap.lean).
+[`hessian_kernel_eq_translationSpace`](StrongCoupling/Classical/Hessian/Gap.lean#L204).
 The one-particle operator governing the internal excitations is
 
 $$
@@ -412,31 +417,32 @@ $$
 
 In [`Hessian/Eigenbasis.lean`](StrongCoupling/Classical/Hessian/Eigenbasis.lean),
 we restrict the response operator $K$ to the orthogonal complement of
-its three translation modes:
+the three translation modes of the Hessian.
 
 ```lean
 abbrev internalFieldSpace := hessianTranslationSpaceᗮ
 
-def internalHessian : internalFieldSpace →L[ℝ] internalFieldSpace :=
-  hessian.restrict internalFieldSpace_invariant
+def internalResponseOperator : internalFieldSpace →L[ℝ] internalFieldSpace :=
+  responseOperator.restrict internalFieldSpace_invariant
 
-def internalHessianEigenvalue : ℕ → ℝ :=
+def internalResponseEigenvalue : ℕ → ℝ :=
   PositiveCompactEigenfamily.valueSequence
-    internalHessian_positive internalHessian_compact
-    internalHessian_injective internalFieldSpace_not_finiteDimensional
+    internalResponseOperator_positive internalResponseOperator_compact
+    internalResponseOperator_injective internalFieldSpace_not_finiteDimensional
 ```
 
 The general spectral construction in
 [`Spectral/OrderedEigenbasis.lean`](StrongCoupling/Analysis/Spectral/OrderedEigenbasis.lean)
 selects a complete orthonormal eigenbasis with eigenvalues in nonincreasing
-order. The eigenvector relation `internalHessianBasis_eigenvector` in
-`Eigenbasis.lean` identifies `internalHessianEigenvalue j` with the
-internal eigenvalues $\kappa_j$ of $K$. They satisfy
+order. The eigenvector relation
+[`internalResponseOperator_basis`](StrongCoupling/Classical/Hessian/Eigenbasis.lean#L107)
+identifies `internalResponseEigenvalue j` with the internal eigenvalue
+$\kappa_j$ of $K$. These eigenvalues satisfy
 $1>\kappa_0\geq\kappa_1\geq\cdots>0$ and tend to zero.
 In [`Hessian/SquareRoot.lean`](StrongCoupling/Classical/Hessian/SquareRoot.lean),
 
 ```lean
-def internalModeFrequency (n : ℕ) : ℝ := Real.sqrt (1-internalHessianEigenvalue n)
+def internalModeFrequency (n : ℕ) : ℝ := Real.sqrt (1-internalResponseEigenvalue n)
 ```
 
 therefore defines the eigenvalues $\nu_j=\sqrt{1-\kappa_j}$ of
@@ -665,7 +671,7 @@ lake exe cache get
 python3 scripts/verify.py --clean
 ```
 
-The full clean build and axiom audit have also passed on GitHub Actions.
+GitHub Actions runs the same clean build and axiom audit.
 The verification records (`result.json` and `build.log`) are available
 through the workflow artifact `lean-verification` in
 [GitHub Actions](https://github.com/PolaronFormalization/Lower-bounds-excitation-spectrum/actions).

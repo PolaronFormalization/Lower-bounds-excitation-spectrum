@@ -162,8 +162,8 @@ lemma hessianColumnConstant_nonneg : 0 ≤ hessianColumnConstant := by
   positivity
 
 /-- The same numerical constant bounds the positive trace supremum. -/
-theorem hessian_trace_explicit_bound :
-    hessianPositiveTrace hessian ≤ ENNReal.ofReal hessianColumnConstant := by
+theorem responseOperator_trace_explicit_bound :
+    hessianPositiveTrace responseOperator ≤ ENNReal.ofReal hessianColumnConstant := by
   obtain ⟨C,hc,hC,hco⟩ := columnCoercivity_spec
   have hco' (h : WeakSpace 1) (hh : h ∈ electronOrthogonal centeredMinimizer) :
       hessianColumnCoercivity * ‖h‖ ^ 2 ≤ electronForm centeredMinimizer h :=
@@ -182,7 +182,7 @@ theorem hessian_trace_explicit_bound :
     (centeredRepresentative_memLp_two.toLp centeredRepresentative)
   rw [hψ,hA] at hk
   change (⨆ n : ℕ, ⨆ e : Fin n → F, ⨆ _he : Orthonormal ℝ e,
-    ENNReal.ofReal (∑ j, ⟪e j,hessian (e j)⟫_ℝ)) ≤ _
+    ENNReal.ofReal (∑ j, ⟪e j,responseOperator (e j)⟫_ℝ)) ≤ _
   refine iSup_le fun n => iSup_le fun e => iSup_le fun he => ?_
   apply ENNReal.ofReal_le_ofReal
   have hb := hessianElectronResponse_real_finiteFamily_bound
@@ -191,7 +191,7 @@ theorem hessian_trace_explicit_bound :
     hessianRealProfile_pos hessianRealProfile_ae centeredRepresentative
     centeredRepresentative_integrable centeredRepresentative_memLp_two
     centeredRepresentative_memLp_three hessianColumnCoercivity hc hco' e he
-  simp_rw [hessian_diagonal,electronResponse_apply]
+  simp_rw [responseOperator_diagonal,electronResponse_apply]
   calc
     _ ≤ (4/hessianColumnCoercivity) *
         ‖hessianMomentumKernelClass (centeredRepresentative_memLp_two.toLp centeredRepresentative)‖ ^ 2 := hb
@@ -205,11 +205,11 @@ theorem hessian_trace_explicit_bound :
       ring
 
 /-- The original source bound includes all three literal translation modes. -/
-theorem internalHessian_column_bound :
-    3+∑' j,internalHessianEigenvalue j ≤ hessianColumnConstant := by
-  have ht := ENNReal.toReal_mono ENNReal.ofReal_ne_top hessian_trace_explicit_bound
+theorem internalResponseOperator_column_bound :
+    3+∑' j,internalResponseEigenvalue j ≤ hessianColumnConstant := by
+  have ht := ENNReal.toReal_mono ENNReal.ofReal_ne_top responseOperator_trace_explicit_bound
   rw [ENNReal.toReal_ofReal hessianColumnConstant_nonneg] at ht
-  exact internalHessian_trace_with_translation_modes.trans ht
+  exact internalResponseOperator_trace_with_translation_modes.trans ht
 
 lemma hessianColumnCoercivity_lower (h : WeakSpace 1)
     (hh : h ∈ electronOrthogonal centeredMinimizer) :
@@ -219,28 +219,28 @@ lemma hessianColumnCoercivity_lower (h : WeakSpace 1)
 
 /-- The complete internal sequence, literal modes, source column
 constant and positive frequency gap, with no additional analytic premise. -/
-theorem internalHessianEigenvalues_characterization :
+theorem internalResponseEigenvalues_characterization :
     Orthonormal ℝ (Sum.elim fieldTranslationMode
       (fun n => (internalHessianBasis n).val)) ∧
     fieldTranslationProjection.ker = internalFieldSpace ∧
     fieldTranslationProjection.range = hessianTranslationSpace ∧
-    Antitone internalHessianEigenvalue ∧
-    (∀ n, 0 < internalHessianEigenvalue n ∧ internalHessianEigenvalue n < 1) ∧
-    Tendsto internalHessianEigenvalue atTop (nhds 0) ∧
-    (∀ n, hessian (internalHessianBasis n).val =
-      internalHessianEigenvalue n • (internalHessianBasis n).val) ∧
-    3 + ∑' n,internalHessianEigenvalue n ≤ hessianColumnConstant ∧
+    Antitone internalResponseEigenvalue ∧
+    (∀ n, 0 < internalResponseEigenvalue n ∧ internalResponseEigenvalue n < 1) ∧
+    Tendsto internalResponseEigenvalue atTop (nhds 0) ∧
+    (∀ n, responseOperator (internalHessianBasis n).val =
+      internalResponseEigenvalue n • (internalHessianBasis n).val) ∧
+    3 + ∑' n,internalResponseEigenvalue n ≤ hessianColumnConstant ∧
     0 < internalHessianFrequency ∧
     (∀ x : internalFieldSpace, internalHessianFrequency ^ 2 * ‖x‖ ^ 2 ≤
-      ‖x‖ ^ 2 - ⟪x.val,hessian x.val⟫_ℝ) ∧
+      ‖x‖ ^ 2 - ⟪x.val,responseOperator x.val⟫_ℝ) ∧
     (∀ x : F, (∀ j, ⟪fieldTranslationMode j,x⟫_ℝ = 0) →
       (∀ n, ⟪(internalHessianBasis n).val,x⟫_ℝ = 0) → x = 0) := by
   exact ⟨hessian_translation_internal_orthonormal,
     fieldTranslationProjection_kernel,fieldTranslationProjection_range,
-    internalHessianEigenvalue_antitone,
-    fun n => ⟨internalHessianEigenvalue_pos n,internalHessianEigenvalue_lt_one n⟩,
-    internalHessianEigenvalue_tendsto_zero,internalHessianBasis_eigenvector,
-    internalHessian_column_bound,internalHessianFrequency_pos,
+    internalResponseEigenvalue_antitone,
+    fun n => ⟨internalResponseEigenvalue_pos n,internalResponseEigenvalue_lt_one n⟩,
+    internalResponseEigenvalue_tendsto_zero,internalResponseOperator_basis,
+    internalResponseOperator_column_bound,internalHessianFrequency_pos,
     internalHessian_frequency_gap,hessian_translation_internal_total⟩
 
 end StrongCoupling.Pekar

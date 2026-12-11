@@ -39,21 +39,21 @@ lemma orthonormalTrace_eq_hessianPositiveTrace
     (A : Lp ℝ 2 (volume : Measure ℝ³) →L[ℝ]
       Lp ℝ 2 (volume : Measure ℝ³)) :
     A.orthonormalTrace = hessianPositiveTrace A := rfl
-private lemma eigenWeight_nonneg (i : Fin 3 ⊕ ℕ) : 0 ≤ hessianEigenvalueWeight i := by
+private lemma eigenWeight_nonneg (i : Fin 3 ⊕ ℕ) : 0 ≤ responseEigenvalueWeight i := by
   rcases i with j|n
   · exact zero_le_one
-  · exact (internalHessianEigenvalue_pos n).le
+  · exact (internalResponseEigenvalue_pos n).le
 
-private lemma eigenWeight_le_one (i : Fin 3 ⊕ ℕ) : hessianEigenvalueWeight i ≤ 1 := by
+private lemma eigenWeight_le_one (i : Fin 3 ⊕ ℕ) : responseEigenvalueWeight i ≤ 1 := by
   rcases i with j|n
   · exact le_rfl
-  · exact (internalHessianEigenvalue_lt_one n).le
+  · exact (internalResponseEigenvalue_lt_one n).le
 
 /-- The full positive K diagonal, with three literal unit eigenvalues. -/
-def hessianEigenvalueWeights (𝕜 : Type*) [RCLike 𝕜] : lp (fun _ : Fin 3 ⊕ ℕ => 𝕜) ∞ :=
-  ⟨fun i => (hessianEigenvalueWeight i : 𝕜),memℓp_infty ⟨1,by
+def responseEigenvalueWeights (𝕜 : Type*) [RCLike 𝕜] : lp (fun _ : Fin 3 ⊕ ℕ => 𝕜) ∞ :=
+  ⟨fun i => (responseEigenvalueWeight i : 𝕜),memℓp_infty ⟨1,by
     rintro _ ⟨i,rfl⟩
-    change ‖(hessianEigenvalueWeight i : 𝕜)‖ ≤ 1
+    change ‖(responseEigenvalueWeight i : 𝕜)‖ ≤ 1
     rw [RCLike.norm_ofReal,abs_of_nonneg (eigenWeight_nonneg i)]
     exact eigenWeight_le_one i⟩⟩
 
@@ -77,12 +77,12 @@ def hessianDefectWeights (𝕜 : Type*) [RCLike 𝕜] : lp (fun _ : Fin 3 ⊕ �
 private lemma translation_unit_hasSum : HasSum (fun _ : Fin 3 => (1 : ℝ)) 3 := by
   convert hasSum_fintype (fun _ : Fin 3 => (1 : ℝ)) using 1; norm_num
 
-lemma hessianEigenvalueWeight_hasSum :
-    HasSum hessianEigenvalueWeight (3+∑' n,internalHessianEigenvalue n) := by
+lemma responseEigenvalueWeight_hasSum :
+    HasSum responseEigenvalueWeight (3+∑' n,internalResponseEigenvalue n) := by
   apply HasSum.sum
-  · simpa only [Function.comp_def,hessianEigenvalueWeight,Sum.elim_inl] using translation_unit_hasSum
-  · simpa only [Function.comp_def,hessianEigenvalueWeight,Sum.elim_inr] using
-      internalHessianEigenvalue_summable.hasSum
+  · simpa only [Function.comp_def,responseEigenvalueWeight,Sum.elim_inl] using translation_unit_hasSum
+  · simpa only [Function.comp_def,responseEigenvalueWeight,Sum.elim_inr] using
+      internalResponseEigenvalue_summable.hasSum
 
 lemma hessianDefectWeight_hasSum :
     HasSum hessianDefectWeight (3+∑' n,(1-internalModeFrequency n)) := by
@@ -92,19 +92,19 @@ lemma hessianDefectWeight_hasSum :
   · simpa only [Function.comp_def,hessianDefectWeight,hessianRootWeight,Sum.elim_inr] using
       internalModeFrequency_defect_summable.hasSum
 
-lemma hessian_diagonal_operator :
-    hessian = hessianRealBasis.weightedDiagonal (hessianEigenvalueWeights ℝ) := by
+lemma responseOperator_diagonal_operator :
+    responseOperator = hessianRealBasis.weightedDiagonal (responseEigenvalueWeights ℝ) := by
   apply hessianRealBasis.ext_on_hilbertBasis
   intro i
   rw [HilbertBasis.weightedDiagonal_basis]
-  exact hessian_realBasis i
+  exact responseOperator_realBasis i
 
-lemma complexHessian_diagonal :
-    complexHessian = hessianComplexBasis.weightedDiagonal (hessianEigenvalueWeights ℂ) := by
+lemma complexResponseOperator_diagonal :
+    complexResponseOperator = hessianComplexBasis.weightedDiagonal (responseEigenvalueWeights ℂ) := by
   apply hessianComplexBasis.ext_on_hilbertBasis
   intro i
   rw [HilbertBasis.weightedDiagonal_basis]
-  exact complexHessian_basis i
+  exact complexResponseOperator_basis i
 
 lemma realHessianDefect_diagonal :
     ContinuousLinearMap.id ℝ _-realHessianSquareRoot =
@@ -126,20 +126,20 @@ lemma complexHessianDefect_diagonal :
   change _ = ((1-hessianRootWeight i : ℝ) : ℂ) • hessianComplexBasis i
   rw [Complex.ofReal_sub,Complex.ofReal_one,sub_smul,one_smul]
 
-theorem hessian_orthonormalTrace :
-    hessianPositiveTrace hessian = ENNReal.ofReal (3+∑' n,internalHessianEigenvalue n) := by
-  change hessian.orthonormalTrace = _
-  rw [hessian_diagonal_operator,
-    hessianRealBasis.weightedDiagonal_orthonormalTrace (hessianEigenvalueWeights ℝ)
-      hessianEigenvalueWeight (fun _ => rfl) eigenWeight_nonneg
-      hessianEigenvalueWeight_hasSum.summable,hessianEigenvalueWeight_hasSum.tsum_eq]
+theorem responseOperator_orthonormalTrace :
+    hessianPositiveTrace responseOperator = ENNReal.ofReal (3+∑' n,internalResponseEigenvalue n) := by
+  change responseOperator.orthonormalTrace = _
+  rw [responseOperator_diagonal_operator,
+    hessianRealBasis.weightedDiagonal_orthonormalTrace (responseEigenvalueWeights ℝ)
+      responseEigenvalueWeight (fun _ => rfl) eigenWeight_nonneg
+      responseEigenvalueWeight_hasSum.summable,responseEigenvalueWeight_hasSum.tsum_eq]
 
-theorem complexHessian_orthonormalTrace :
-    complexHessian.orthonormalTrace = ENNReal.ofReal (3+∑' n,internalHessianEigenvalue n) := by
-  rw [complexHessian_diagonal,
-    hessianComplexBasis.weightedDiagonal_orthonormalTrace (hessianEigenvalueWeights ℂ)
-      hessianEigenvalueWeight (fun _ => rfl) eigenWeight_nonneg
-      hessianEigenvalueWeight_hasSum.summable,hessianEigenvalueWeight_hasSum.tsum_eq]
+theorem complexResponseOperator_orthonormalTrace :
+    complexResponseOperator.orthonormalTrace = ENNReal.ofReal (3+∑' n,internalResponseEigenvalue n) := by
+  rw [complexResponseOperator_diagonal,
+    hessianComplexBasis.weightedDiagonal_orthonormalTrace (responseEigenvalueWeights ℂ)
+      responseEigenvalueWeight (fun _ => rfl) eigenWeight_nonneg
+      responseEigenvalueWeight_hasSum.summable,responseEigenvalueWeight_hasSum.tsum_eq]
 
 lemma realHessianDefect_positive : (ContinuousLinearMap.id ℝ _-realHessianSquareRoot).IsPositive := by
   rw [realHessianDefect_diagonal]
@@ -168,25 +168,25 @@ theorem complexHessianDefect_orthonormalTrace :
       hessianDefectWeight_hasSum.summable,hessianDefectWeight_hasSum.tsum_eq]
 
 lemma hessianDefect_series_le :
-    (∑' n,(1-internalModeFrequency n)) ≤ ∑' n,internalHessianEigenvalue n :=
+    (∑' n,(1-internalModeFrequency n)) ≤ ∑' n,internalResponseEigenvalue n :=
   Summable.tsum_le_tsum (fun n => (internalModeFrequency_defect_bound n).2)
-    internalModeFrequency_defect_summable internalHessianEigenvalue_summable
+    internalModeFrequency_defect_summable internalResponseEigenvalue_summable
 
 lemma realHessianDefect_trace_le :
-    (ContinuousLinearMap.id ℝ _-realHessianSquareRoot).orthonormalTrace ≤ hessianPositiveTrace hessian := by
-  rw [realHessianDefect_orthonormalTrace,hessian_orthonormalTrace]
+    (ContinuousLinearMap.id ℝ _-realHessianSquareRoot).orthonormalTrace ≤ hessianPositiveTrace responseOperator := by
+  rw [realHessianDefect_orthonormalTrace,responseOperator_orthonormalTrace]
   exact ENNReal.ofReal_le_ofReal (add_le_add_right hessianDefect_series_le 3)
 
 lemma complexHessianDefect_trace_le :
-    (ContinuousLinearMap.id ℂ _-complexHessianSquareRoot).orthonormalTrace ≤ complexHessian.orthonormalTrace := by
-  rw [complexHessianDefect_orthonormalTrace,complexHessian_orthonormalTrace]
+    (ContinuousLinearMap.id ℂ _-complexHessianSquareRoot).orthonormalTrace ≤ complexResponseOperator.orthonormalTrace := by
+  rw [complexHessianDefect_orthonormalTrace,complexResponseOperator_orthonormalTrace]
   exact ENNReal.ofReal_le_ofReal (add_le_add_right hessianDefect_series_le 3)
 
-lemma hessian_positive_traces_finite :
-    hessianPositiveTrace hessian ≠ ⊤ ∧ complexHessian.orthonormalTrace ≠ ⊤ ∧
+lemma response_and_defect_traces_finite :
+    hessianPositiveTrace responseOperator ≠ ⊤ ∧ complexResponseOperator.orthonormalTrace ≠ ⊤ ∧
     (ContinuousLinearMap.id ℝ _-realHessianSquareRoot).orthonormalTrace ≠ ⊤ ∧
     (ContinuousLinearMap.id ℂ _-complexHessianSquareRoot).orthonormalTrace ≠ ⊤ := by
-  simp only [hessian_orthonormalTrace,complexHessian_orthonormalTrace,
+  simp only [responseOperator_orthonormalTrace,complexResponseOperator_orthonormalTrace,
     realHessianDefect_orthonormalTrace,complexHessianDefect_orthonormalTrace]
   exact ⟨ENNReal.ofReal_ne_top, ENNReal.ofReal_ne_top, ENNReal.ofReal_ne_top, ENNReal.ofReal_ne_top⟩
 

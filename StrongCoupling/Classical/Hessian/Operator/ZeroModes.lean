@@ -221,7 +221,7 @@ theorem electronResponse_spatialGenerator (j : Fin 3) :
   rw [hq] at hs
   have ha := electronForm_nonneg centeredMinimizer centeredMinimizer_mass
     centeredMinimizer_energy (h + electronResponse η)
-  have hk := hessian_quadratic_le_norm η
+  have hk := hessian_positive.inner_nonneg_right η
   have hz : electronForm centeredMinimizer (h + electronResponse η) = 0 := by
     linarith
   obtain ⟨c, C, hc, hC, hco⟩ := exists_electronForm_h1_equivalence
@@ -264,8 +264,8 @@ private lemma chosen_mode_response_spec (h : WeakSpace 1)
     hessianRealProfile_pos hessianRealProfile_ae (hessianForcing ζ) h hh
 
 /-- The three real L² translation generators satisfy Kη=η. -/
-theorem hessian_spatial_zero_mode (j : Fin 3) :
-    hessian (centeredFieldRealTranslationDerivative j) = centeredFieldRealTranslationDerivative j := by
+theorem responseOperator_translation_fixed (j : Fin 3) :
+    responseOperator (centeredFieldRealTranslationDerivative j) = centeredFieldRealTranslationDerivative j := by
   apply ext_inner_left ℝ
   intro ζ
   let h := orbitSpatialGenerator j
@@ -274,10 +274,10 @@ theorem hessian_spatial_zero_mode (j : Fin 3) :
       (2 : ℝ) • crossDensityField centeredMinimizer h := by
     rw [centeredFieldRealTranslationDerivative_inclusion]
     rfl
-  change ⟪ζ, hessian η⟫_ℝ = ⟪ζ, η⟫_ℝ
+  change ⟪ζ, responseOperator η⟫_ℝ = ⟪ζ, η⟫_ℝ
   calc
     _ = (electronSesq centeredMinimizer centeredMinimizer_mass centeredMinimizer_energy
-        (electronResponse ζ) (electronResponse η)).re := hessian_gram ζ η
+        (electronResponse ζ) (electronResponse η)).re := responseOperator_gram ζ η
     _ = (electronSesq centeredMinimizer centeredMinimizer_mass centeredMinimizer_energy
         (electronResponse η) (electronResponse ζ)).re := chosen_mode_sesq_re_symm _ _
     _ = -(electronSesq centeredMinimizer centeredMinimizer_mass centeredMinimizer_energy
@@ -296,10 +296,10 @@ theorem hessian_spatial_zero_mode (j : Fin 3) :
     _ = ⟪ζ, η⟫_ℝ := hessianRealFieldIsometry.inner_map_map ζ η
 
 /-- Equivalently the complement I−K annihilates each translation mode. -/
-lemma hessian_complement_spatial_zero_mode (j : Fin 3) :
-    (ContinuousLinearMap.id ℝ F - hessian) (centeredFieldRealTranslationDerivative j) = 0 := by
-  change centeredFieldRealTranslationDerivative j - hessian (centeredFieldRealTranslationDerivative j) = 0
-  rw [hessian_spatial_zero_mode, sub_self]
+lemma hessian_spatial_zero_mode (j : Fin 3) :
+    hessian (centeredFieldRealTranslationDerivative j) = 0 := by
+  change centeredFieldRealTranslationDerivative j - responseOperator (centeredFieldRealTranslationDerivative j) = 0
+  rw [responseOperator_translation_fixed, sub_self]
 
 end StrongCoupling.Pekar
 
@@ -369,17 +369,15 @@ lemma finrank_hessianTranslationSpace :
 
 /-- The three translation derivatives lie in the kernel of I − K. -/
 theorem hessianTranslationSpace_le_kernel :
-    hessianTranslationSpace ≤
-      (ContinuousLinearMap.id ℝ F - hessian).ker := by
+    hessianTranslationSpace ≤ hessian.ker := by
   apply Submodule.span_le.mpr
   rintro η ⟨j, rfl⟩
-  change (ContinuousLinearMap.id ℝ F - hessian) (centeredFieldRealTranslationDerivative j) = 0
-  exact hessian_complement_spatial_zero_mode j
+  exact hessian_spatial_zero_mode j
 
-lemma hessian_eq_self_on_translationSpace (η : F)
-    (hη : η ∈ hessianTranslationSpace) : hessian η = η := by
+lemma responseOperator_eq_self_on_translationSpace (η : F)
+    (hη : η ∈ hessianTranslationSpace) : responseOperator η = η := by
   have hz := hessianTranslationSpace_le_kernel hη
-  change η - hessian η = 0 at hz
+  change η - responseOperator η = 0 at hz
   exact (sub_eq_zero.mp hz).symm
 
 end StrongCoupling.Pekar

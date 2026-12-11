@@ -22,28 +22,28 @@ open Fock
 open scoped InnerProductSpace Topology
 namespace StrongCoupling.Bogoliubov
 
-/-- L has zero translation weights and the positive internal Hessian eigenvalues. -/
+/-- L = K − Π vanishes on translations and has internal eigenvalues κⱼ. -/
 def quadraticFieldWeight : Fin 3 ⊕ ℕ → ℝ :=
-  Sum.elim (fun _ => 0) internalHessianEigenvalue
+  Sum.elim (fun _ => 0) internalResponseEigenvalue
 
-def quadraticTrace : ℝ := ∑' n, internalHessianEigenvalue n
+def quadraticTrace : ℝ := ∑' n, internalResponseEigenvalue n
 
 lemma quadraticFieldWeight_nonneg (i : Fin 3 ⊕ ℕ) : 0 ≤ quadraticFieldWeight i := by
   cases i with
   | inl j => exact le_rfl
-  | inr n => exact (internalHessianEigenvalue_pos n).le
+  | inr n => exact (internalResponseEigenvalue_pos n).le
 
 lemma quadraticFieldWeight_le (i : Fin 3 ⊕ ℕ) :
-    quadraticFieldWeight i ≤ internalHessianEigenvalue 0 := by
+    quadraticFieldWeight i ≤ internalResponseEigenvalue 0 := by
   cases i with
-  | inl j => exact (internalHessianEigenvalue_pos 0).le
-  | inr n => exact internalHessianEigenvalue_antitone (Nat.zero_le n)
+  | inl j => exact (internalResponseEigenvalue_pos 0).le
+  | inr n => exact internalResponseEigenvalue_antitone (Nat.zero_le n)
 
 /-- The trace omits exactly the three translation directions, with no change of normalization. -/
 theorem quadraticFieldWeight_hasSum : HasSum quadraticFieldWeight quadraticTrace := by
   have h0 : HasSum (quadraticFieldWeight ∘ Sum.inl) (0 : ℝ) := hasSum_zero
   have hk : HasSum (quadraticFieldWeight ∘ Sum.inr) quadraticTrace :=
-    internalHessianEigenvalue_summable.hasSum
+    internalResponseEigenvalue_summable.hasSum
   simpa only [zero_add] using h0.sum hk
 
 lemma quadraticFieldWeight_summable : Summable quadraticFieldWeight :=
@@ -66,7 +66,7 @@ def truncatedQuadraticEnergy (M : ℕ) (u : Space) : ℝ :=
 
 /-- Exact trace-tail formula with the zero-based Lean indexing of the positive modes. -/
 theorem quadraticTail_eq (M : ℕ) :
-    quadraticTail M = quadraticTrace - ∑ n ∈ Finset.range M, internalHessianEigenvalue n := by
+    quadraticTail M = quadraticTrace - ∑ n ∈ Finset.range M, internalResponseEigenvalue n := by
   rw [quadraticTail, fieldTraceTail_eq _ quadraticFieldWeight_summable,
     quadraticFieldWeight_tsum, quadraticCutoff, Finset.sum_image]
   · rfl
@@ -76,12 +76,12 @@ theorem quadraticTail_eq (M : ℕ) :
 lemma quadraticTail_nonneg (M : ℕ) : 0 ≤ quadraticTail M :=
   fieldTraceTail_nonneg _ quadraticFieldWeight_nonneg _
 
-/-- Actual Hessian trace summability supplies the vanishing tail required by minmax convergence. -/
+/-- Summability of the internal eigenvalues of K gives the vanishing tail for min–max convergence. -/
 theorem quadraticTail_tendsto_zero : Tendsto quadraticTail atTop (nhds 0) := by
-  have hp : Tendsto (fun M => ∑ n ∈ Finset.range M, internalHessianEigenvalue n)
-      atTop (nhds quadraticTrace) := internalHessianEigenvalue_summable.hasSum.tendsto_sum_nat
+  have hp : Tendsto (fun M => ∑ n ∈ Finset.range M, internalResponseEigenvalue n)
+      atTop (nhds quadraticTrace) := internalResponseEigenvalue_summable.hasSum.tendsto_sum_nat
   have he : quadraticTail =
-      (fun M => quadraticTrace - ∑ n ∈ Finset.range M, internalHessianEigenvalue n) :=
+      (fun M => quadraticTrace - ∑ n ∈ Finset.range M, internalResponseEigenvalue n) :=
     funext quadraticTail_eq
   rw [he]
   have hc : Tendsto (fun _ : ℕ => quadraticTrace) atTop (nhds quadraticTrace) :=
@@ -95,17 +95,17 @@ theorem quadraticEnergy_lower (u : Space) :
       quadraticEnergy u := by
   have h := numberQuadraticEnergy_lower hessianComplexBasis quadraticFieldWeight
     quadraticFieldWeight_nonneg quadraticFieldWeight_summable
-    (internalHessianEigenvalue 0) (internalHessianEigenvalue_pos 0).le quadraticFieldWeight_le u
+    (internalResponseEigenvalue 0) (internalResponseEigenvalue_pos 0).le quadraticFieldWeight_le u
   simpa only [quadraticEnergy, internalHessianFrequency,
-    Real.sq_sqrt (sub_pos.mpr (internalHessianEigenvalue_lt_one 0)).le,
+    Real.sq_sqrt (sub_pos.mpr (internalResponseEigenvalue_lt_one 0)).le,
     quadraticFieldWeight_tsum] using h
 
-/-- All closedness hypotheses follow from the Hessian eigenvalues. -/
+/-- The bounds on the internal eigenvalues of K give closedness. -/
 def quadraticCoerciveForm : CoerciveForm Space Space :=
   numberQuadraticCoerciveForm hessianComplexBasis quadraticFieldWeight
     quadraticFieldWeight_nonneg quadraticFieldWeight_summable
-    (internalHessianEigenvalue 0) (internalHessianEigenvalue_pos 0).le
-    (internalHessianEigenvalue_lt_one 0) quadraticFieldWeight_le
+    (internalResponseEigenvalue 0) (internalResponseEigenvalue_pos 0).le
+    (internalResponseEigenvalue_lt_one 0) quadraticFieldWeight_le
 
 theorem quadraticEnergySpace_complete : CompleteSpace (CoerciveForm.EnergySpace quadraticCoerciveForm) :=
   inferInstance
@@ -114,10 +114,10 @@ theorem quadraticCoerciveForm_domain :
     quadraticCoerciveForm.domain = (numberPower (1/2)).domain :=
   numberQuadraticCoerciveForm_domain hessianComplexBasis quadraticFieldWeight
     quadraticFieldWeight_nonneg quadraticFieldWeight_summable
-    (internalHessianEigenvalue 0) (internalHessianEigenvalue_pos 0).le
-    (internalHessianEigenvalue_lt_one 0) quadraticFieldWeight_le
+    (internalResponseEigenvalue 0) (internalResponseEigenvalue_pos 0).le
+    (internalResponseEigenvalue_lt_one 0) quadraticFieldWeight_le
 
-/-- The finite Hessian forms satisfy the order on the common domain. -/
+/-- The truncated quadratic forms are ordered on the common domain. -/
 theorem quadraticEnergy_order (M : ℕ) (u : Space) :
     quadraticEnergy u ≤ truncatedQuadraticEnergy M u ∧
       truncatedQuadraticEnergy M u ≤ ‖numberRootMap u‖ ^ 2 :=
@@ -139,8 +139,8 @@ def truncatedQuadraticCoerciveForm (M : ℕ) :
     (fieldWeightCutoff quadraticFieldWeight (quadraticCutoff M))
     (fieldWeightCutoff_nonneg _ quadraticFieldWeight_nonneg _)
     (fieldWeightCutoff_summable _ quadraticFieldWeight_nonneg quadraticFieldWeight_summable _)
-    (internalHessianEigenvalue 0) (internalHessianEigenvalue_pos 0).le
-    (internalHessianEigenvalue_lt_one 0)
+    (internalResponseEigenvalue 0) (internalResponseEigenvalue_pos 0).le
+    (internalResponseEigenvalue_lt_one 0)
     (fun i => (fieldWeightCutoff_le _ quadraticFieldWeight_nonneg _ i).trans (quadraticFieldWeight_le i))
 
 theorem truncatedQuadraticEnergySpace_complete (M : ℕ) :
@@ -152,8 +152,8 @@ theorem truncatedQuadraticCoerciveForm_domain (M : ℕ) :
     (fieldWeightCutoff quadraticFieldWeight (quadraticCutoff M))
     (fieldWeightCutoff_nonneg _ quadraticFieldWeight_nonneg _)
     (fieldWeightCutoff_summable _ quadraticFieldWeight_nonneg quadraticFieldWeight_summable _)
-    (internalHessianEigenvalue 0) (internalHessianEigenvalue_pos 0).le
-    (internalHessianEigenvalue_lt_one 0)
+    (internalResponseEigenvalue 0) (internalResponseEigenvalue_pos 0).le
+    (internalResponseEigenvalue_lt_one 0)
     (fun i => (fieldWeightCutoff_le _ quadraticFieldWeight_nonneg _ i).trans (quadraticFieldWeight_le i))
 
 /-- The diagonal of the truncated form equals the finite field sum. -/
@@ -184,10 +184,10 @@ theorem quadratic_value_bounds (M n : ℕ) (hn : 0 < n) :
       quadraticTail M * (1 + quadraticTrace / (2 * internalHessianFrequency ^ 2)) := by
   have h := quadraticFormOnRoot_value_bounds hessianComplexBasis (Sum.inr 0)
     quadraticFieldWeight quadraticFieldWeight_nonneg quadraticFieldWeight_summable
-    (quadraticCutoff M) (internalHessianEigenvalue 0) (internalHessianEigenvalue_pos 0).le
-    (internalHessianEigenvalue_lt_one 0) quadraticFieldWeight_le n hn
+    (quadraticCutoff M) (internalResponseEigenvalue 0) (internalResponseEigenvalue_pos 0).le
+    (internalResponseEigenvalue_lt_one 0) quadraticFieldWeight_le n hn
   simpa only [quadraticForm, truncatedQuadraticForm, quadraticTail,
-    internalHessianFrequency, Real.sq_sqrt (sub_pos.mpr (internalHessianEigenvalue_lt_one 0)).le,
+    internalHessianFrequency, Real.sq_sqrt (sub_pos.mpr (internalResponseEigenvalue_lt_one 0)).le,
     quadraticFieldWeight_tsum] using h
 
 /-- Convergence of the truncated quadratic min–max values at every positive index. -/
@@ -196,8 +196,8 @@ theorem quadratic_value_tendsto (n : ℕ) (hn : 0 < n) :
       (nhds (StrongCoupling.MinMax.value quadraticForm n)) :=
   quadraticFormOnRoot_value_tendsto hessianComplexBasis (Sum.inr 0)
     quadraticFieldWeight quadraticFieldWeight_nonneg quadraticFieldWeight_summable
-    (internalHessianEigenvalue 0) (internalHessianEigenvalue_pos 0).le
-    (internalHessianEigenvalue_lt_one 0) quadraticFieldWeight_le
+    (internalResponseEigenvalue 0) (internalResponseEigenvalue_pos 0).le
+    (internalResponseEigenvalue_lt_one 0) quadraticFieldWeight_le
     quadraticCutoff quadraticTail_tendsto_zero n hn
 
 /-- The defining number and field series for the internal quadratic form. -/

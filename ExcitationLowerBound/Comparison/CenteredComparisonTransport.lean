@@ -94,7 +94,7 @@ theorem pekarCoerciveComparison_two_constants (Ct : ℝ) (hCt : 0 ≤ Ct) :
   obtain ⟨A,hA,hsmall⟩ := exists_coarseCutoff_threshold (min θ0 θq) (lt_min hθ0 hθq)
   let a := StrongCoupling.Pekar.internalHessianFrequency^2
   have ha : 0 < a := sq_pos_of_pos StrongCoupling.Pekar.internalHessianFrequency_pos
-  have hT : 0 ≤ StrongCoupling.Bogoliubov.quadraticTrace := tsum_nonneg (fun n => (StrongCoupling.Pekar.internalHessianEigenvalue_pos n).le)
+  have hT : 0 ≤ StrongCoupling.Bogoliubov.quadraticTrace := tsum_nonneg (fun n => (StrongCoupling.Pekar.internalResponseEigenvalue_pos n).le)
   let t := 1+StrongCoupling.Bogoliubov.quadraticTrace/(2*a)
   have ht : 0 < t := by dsimp only [t]; positivity
   let g := Cs+Ct
@@ -114,7 +114,7 @@ theorem pekarCoerciveComparison_two_constants (Ct : ℝ) (hCt : 0 ≤ Ct) :
   have hc := hcompare α (sharpQuadratureCutoffFraction α) hα z
     (coarseCutoff_number_scale_bounds α hα).1 hθ0' hcut
   rw [sharpQuadratureCutoffFraction_sqrt α hα,hz,one_pow,mul_one] at hc
-  have hfield := pekarHessianFieldEnergy_translation_split (pekarGroundNumberCoefficient z)
+  have hfield := pekarResponseFieldEnergy_translation_split (pekarGroundNumberCoefficient z)
   rw [hfield] at hc
   have hproj := (mul_le_mul_of_nonneg_left (pekarGroundNumberCoefficient_translation_le z)
     (by norm_num : (0:ℝ) ≤ 1/4)).trans hquad

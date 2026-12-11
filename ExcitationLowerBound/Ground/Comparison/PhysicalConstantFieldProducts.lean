@@ -219,32 +219,32 @@ open Spatial.Bosons
 
 /-- Full K differs from K-Pi by EXACTLY the original three translation
 quadratures, with the original field normalization. -/
-theorem pekarHessianFieldEnergy_translation_split (u : PhononNumberFormGraph) :
-    weightedFieldEnergy StrongCoupling.Pekar.hessianComplexBasis StrongCoupling.Pekar.hessianEigenvalueWeight u=
+theorem pekarResponseFieldEnergy_translation_split (u : PhononNumberFormGraph) :
+    weightedFieldEnergy StrongCoupling.Pekar.hessianComplexBasis StrongCoupling.Pekar.responseEigenvalueWeight u=
       (∑ j : Fin 3, ‖ordinaryFieldHalfMap (pekarComplexTranslationMode j) u‖^2)+
         weightedFieldEnergy StrongCoupling.Pekar.hessianComplexBasis StrongCoupling.Bogoliubov.quadraticFieldWeight u := by
-  have hf := weightedFieldEnergy_hasSum StrongCoupling.Pekar.hessianComplexBasis StrongCoupling.Pekar.hessianEigenvalueWeight
-    (fun i => (pekarHessianEigenvalueWeight_pos i).le) StrongCoupling.Pekar.hessianEigenvalueWeight_hasSum.summable u
+  have hf := weightedFieldEnergy_hasSum StrongCoupling.Pekar.hessianComplexBasis StrongCoupling.Pekar.responseEigenvalueWeight
+    (fun i => (pekarResponseEigenvalueWeight_pos i).le) StrongCoupling.Pekar.responseEigenvalueWeight_hasSum.summable u
   have h0 := weightedFieldEnergy_hasSum StrongCoupling.Pekar.hessianComplexBasis StrongCoupling.Bogoliubov.quadraticFieldWeight
     StrongCoupling.Bogoliubov.quadraticFieldWeight_nonneg StrongCoupling.Bogoliubov.quadraticFieldWeight_summable u
   have hi := hf.summable.comp_injective Sum.inr_injective
   have hfs := (hasSum_fintype (fun j : Fin 3 =>
-    StrongCoupling.Pekar.hessianEigenvalueWeight (Sum.inl j)*‖ordinaryFieldHalfMap (StrongCoupling.Pekar.hessianComplexBasis (Sum.inl j)) u‖^2)).summable.tsum_sum (f := fun i => StrongCoupling.Pekar.hessianEigenvalueWeight i*‖ordinaryFieldHalfMap (StrongCoupling.Pekar.hessianComplexBasis i) u‖^2) hi
+    StrongCoupling.Pekar.responseEigenvalueWeight (Sum.inl j)*‖ordinaryFieldHalfMap (StrongCoupling.Pekar.hessianComplexBasis (Sum.inl j)) u‖^2)).summable.tsum_sum (f := fun i => StrongCoupling.Pekar.responseEigenvalueWeight i*‖ordinaryFieldHalfMap (StrongCoupling.Pekar.hessianComplexBasis i) u‖^2) hi
   have hzs := (hasSum_fintype (fun j : Fin 3 =>
     StrongCoupling.Bogoliubov.quadraticFieldWeight (Sum.inl j)*‖ordinaryFieldHalfMap (StrongCoupling.Pekar.hessianComplexBasis (Sum.inl j)) u‖^2)).summable.tsum_sum (f := fun i => StrongCoupling.Bogoliubov.quadraticFieldWeight i*‖ordinaryFieldHalfMap (StrongCoupling.Pekar.hessianComplexBasis i) u‖^2) hi
   rw [← hf.tsum_eq, ← h0.tsum_eq]
   rw [hfs,hzs]
-  simp only [StrongCoupling.Pekar.hessianEigenvalueWeight,StrongCoupling.Bogoliubov.quadraticFieldWeight,Sum.elim_inl,Sum.elim_inr,
+  simp only [StrongCoupling.Pekar.responseEigenvalueWeight,StrongCoupling.Bogoliubov.quadraticFieldWeight,Sum.elim_inl,Sum.elim_inr,
     zero_mul,Finset.sum_const_zero,zero_add,one_mul,tsum_fintype,StrongCoupling.Pekar.hessianComplexBasis_apply,
     StrongCoupling.Pekar.hessianComplexFamily,StrongCoupling.Pekar.hessianRealFamily,pekarComplexTranslationMode]
 
 /-- Source add/subtract Pi step on the same original number graph. -/
 theorem pekarFullQuadraticEnergy_translation_split (u : PhononNumberFormGraph) :
-    numberQuadraticEnergy StrongCoupling.Pekar.hessianComplexBasis StrongCoupling.Pekar.hessianEigenvalueWeight u=
+    numberQuadraticEnergy StrongCoupling.Pekar.hessianComplexBasis StrongCoupling.Pekar.responseEigenvalueWeight u=
       pekarQuadraticEnergy u-(1/4:ℝ)*
         ∑ j : Fin 3, ‖ordinaryFieldHalfMap (pekarComplexTranslationMode j) u‖^2 := by
   unfold pekarQuadraticEnergy numberQuadraticEnergy
-  rw [pekarHessianFieldEnergy_translation_split]
+  rw [pekarResponseFieldEnergy_translation_split]
   ring
 
 end Spatial.Analysis

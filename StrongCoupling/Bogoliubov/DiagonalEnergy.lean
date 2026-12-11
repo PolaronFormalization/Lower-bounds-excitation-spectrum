@@ -13,7 +13,7 @@ The one-particle frequency operator is the positive square root of
 the complex field Hessian plus the projection onto translations.
 It has frequency one on the three translation directions and the
 Hessian frequencies on the internal modes. It is the canonical positive
-square root of `1 - complexHessian + complexTranslationProjection`.
+square root of `complexHessian + complexTranslationProjection`.
 
 Once the cutoff includes the internal support of a fixed occupation,
 the residual number counts precisely its translation quanta.
@@ -101,26 +101,26 @@ theorem complexHessianSquareRoot_add_translationProjection_positive :
 /-- The added projection gives unit frequency on the translation kernel. -/
 theorem complexHessianSquareRoot_add_translationProjection_sq :
     (complexHessianSquareRoot + complexTranslationProjection) ^ 2 =
-      1 - complexHessian + complexTranslationProjection := by
+      complexHessian + complexTranslationProjection := by
   apply hessianComplexBasis.ext_on_hilbertBasis
   intro i
   rw [pow_two]
   change (complexHessianSquareRoot + complexTranslationProjection)
       ((complexHessianSquareRoot + complexTranslationProjection) (hessianComplexBasis i)) =
-    hessianComplexBasis i - complexHessian (hessianComplexBasis i) +
+    hessianComplexBasis i - complexResponseOperator (hessianComplexBasis i) +
       complexTranslationProjection (hessianComplexBasis i)
   rw [complexHessianSquareRoot_add_translationProjection_basis, map_smul,
     complexHessianSquareRoot_add_translationProjection_basis, smul_smul, ← pow_two,
-    complexHessian_basis]
+    complexResponseOperator_basis]
   cases i with
   | inl j =>
       rw [complexTranslationProjection_translation]
-      simp only [fullModeFrequency, hessianEigenvalueWeight, Sum.elim_inl, Complex.ofReal_one,
+      simp only [fullModeFrequency, responseEigenvalueWeight, Sum.elim_inl, Complex.ofReal_one,
         one_pow, one_smul, sub_self, zero_add]
   | inr n =>
       rw [complexTranslationProjection_internal, add_zero]
       change ((internalModeFrequency n : ℂ) ^ 2) • hessianComplexBasis (Sum.inr n) =
-        hessianComplexBasis (Sum.inr n) - (internalHessianEigenvalue n : ℂ) •
+        hessianComplexBasis (Sum.inr n) - (internalResponseEigenvalue n : ℂ) •
           hessianComplexBasis (Sum.inr n)
       rw [← Complex.ofReal_pow, internalModeFrequency_sq, Complex.ofReal_sub,
         Complex.ofReal_one, sub_smul, one_smul]
@@ -139,8 +139,8 @@ private theorem hilbertSpaceSqrt_unique {H : Type*} [NormedAddCommGroup H]
 
 /-- The one-particle operator in the diagonal Hamiltonian agrees with the
 canonical positive square root from the continuous functional calculus. -/
-theorem sqrt_sub_complexHessian_add_translationProjection :
-    hilbertSpaceSqrt (1 - complexHessian + complexTranslationProjection) =
+theorem sqrt_complexHessian_add_translationProjection :
+    hilbertSpaceSqrt (complexHessian + complexTranslationProjection) =
       complexHessianSquareRoot + complexTranslationProjection := by
   apply hilbertSpaceSqrt_unique
   · rw [← pow_two, complexHessianSquareRoot_add_translationProjection_sq]
@@ -149,10 +149,10 @@ theorem sqrt_sub_complexHessian_add_translationProjection :
 
 /-- In particular, the cutoff limit uses the eigenvalues of the canonical
 square root of the translation-corrected Hessian. -/
-theorem sqrt_sub_complexHessian_add_translationProjection_basis (i : Fin 3 ⊕ ℕ) :
-    (hilbertSpaceSqrt (1 - complexHessian + complexTranslationProjection)) (hessianComplexBasis i) =
+theorem sqrt_complexHessian_add_translationProjection_basis (i : Fin 3 ⊕ ℕ) :
+    (hilbertSpaceSqrt (complexHessian + complexTranslationProjection)) (hessianComplexBasis i) =
       (fullModeFrequency i : ℂ) • hessianComplexBasis i := by
-  rw [sqrt_sub_complexHessian_add_translationProjection,
+  rw [sqrt_complexHessian_add_translationProjection,
     complexHessianSquareRoot_add_translationProjection_basis]
 
 /-- The common shift and the sum of all occupied one-particle frequencies. -/

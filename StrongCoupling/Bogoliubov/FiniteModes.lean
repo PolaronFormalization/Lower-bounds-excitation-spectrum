@@ -71,10 +71,10 @@ theorem finiteModeBasis_apply (M : ℕ) (i : Fin M ⊕ (Fin 3 ⊕ ℕ)) :
     finiteModeBasis M (Sum.inl i) = hessianComplexBasis (Sum.inr i.val) := by
   rw [finiteModeBasis_apply, finiteModeIndex_inl]
 
-def finiteModeCoupling (M : ℕ) (i : Fin M) : ℝ := internalHessianEigenvalue i.val
+def finiteModeCoupling (M : ℕ) (i : Fin M) : ℝ := internalResponseEigenvalue i.val
 
 lemma finiteModeCoupling_lt_one (M : ℕ) (i : Fin M) : finiteModeCoupling M i < 1 :=
-  internalHessianEigenvalue_lt_one i.val
+  internalResponseEigenvalue_lt_one i.val
 
 /-- The finite-mode expression agrees with the Hessian truncation. -/
 theorem finiteModeQuadraticEnergy_eq (M : ℕ) (u : Space) :
@@ -86,9 +86,9 @@ theorem finiteModeQuadraticEnergy_eq (M : ℕ) (u : Space) :
         ‖numberEnergy.fieldMap (finiteModeBasis M (Sum.inl i)) u‖ ^ 2 := by
     unfold quadraticCutoff
     rw [Finset.sum_image]
-    · change (∑ n ∈ Finset.range M, internalHessianEigenvalue n *
+    · change (∑ n ∈ Finset.range M, internalResponseEigenvalue n *
         ‖numberEnergy.fieldMap (hessianComplexBasis (Sum.inr n)) u‖ ^ 2) = _
-      rw [Finset.sum_range (fun n => internalHessianEigenvalue n *
+      rw [Finset.sum_range (fun n => internalResponseEigenvalue n *
         ‖numberEnergy.fieldMap (hessianComplexBasis (Sum.inr n)) u‖ ^ 2)]
       apply Finset.sum_congr rfl
       intro i _

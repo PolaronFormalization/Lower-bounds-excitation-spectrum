@@ -136,30 +136,30 @@ private local instance energySeriesCompleteSpace : CompleteSpace E :=
 
 lemma pekarResponseTensorIsometry_weighted {J : Type*} (b : HilbertBasis J ℂ BosonicFockSpace)
     (i : Fin 3 ⊕ ℕ) (v : BosonicFockSpace) :
-    pekarResponseTensorIsometry b i (((Real.sqrt (StrongCoupling.Pekar.hessianEigenvalueWeight i):ℝ):ℂ) • v)=
+    pekarResponseTensorIsometry b i (((Real.sqrt (StrongCoupling.Pekar.responseEigenvalueWeight i):ℝ):ℂ) • v)=
       pekarElectronFockEnergyTensor b (pekarHessianResponseColumn i) v := by
-  have hc : (((Real.sqrt (StrongCoupling.Pekar.hessianEigenvalueWeight i))⁻¹:ℝ):ℂ)*
-      ((Real.sqrt (StrongCoupling.Pekar.hessianEigenvalueWeight i):ℝ):ℂ)=1 := by
-    rw [←Complex.ofReal_mul,inv_mul_cancel₀ (Real.sqrt_pos.2 (pekarHessianEigenvalueWeight_pos i)).ne']
+  have hc : (((Real.sqrt (StrongCoupling.Pekar.responseEigenvalueWeight i))⁻¹:ℝ):ℂ)*
+      ((Real.sqrt (StrongCoupling.Pekar.responseEigenvalueWeight i):ℝ):ℂ)=1 := by
+    rw [←Complex.ofReal_mul,inv_mul_cancel₀ (Real.sqrt_pos.2 (pekarResponseEigenvalueWeight_pos i)).ne']
     rfl
   apply Subtype.ext
   funext ν
-  change (((Real.sqrt (StrongCoupling.Pekar.hessianEigenvalueWeight i))⁻¹:ℝ):ℂ) •
-    ((b.repr (((Real.sqrt (StrongCoupling.Pekar.hessianEigenvalueWeight i):ℝ):ℂ) • v) ν) • pekarHessianResponseColumn i)=
+  change (((Real.sqrt (StrongCoupling.Pekar.responseEigenvalueWeight i))⁻¹:ℝ):ℂ) •
+    ((b.repr (((Real.sqrt (StrongCoupling.Pekar.responseEigenvalueWeight i):ℝ):ℂ) • v) ν) • pekarHessianResponseColumn i)=
     (b.repr v ν) • pekarHessianResponseColumn i
   rw [map_smul]
-  change (((Real.sqrt (StrongCoupling.Pekar.hessianEigenvalueWeight i))⁻¹:ℝ):ℂ) •
-    ((((Real.sqrt (StrongCoupling.Pekar.hessianEigenvalueWeight i):ℝ):ℂ)*b.repr v ν) • pekarHessianResponseColumn i)=_
+  change (((Real.sqrt (StrongCoupling.Pekar.responseEigenvalueWeight i))⁻¹:ℝ):ℂ) •
+    ((((Real.sqrt (StrongCoupling.Pekar.responseEigenvalueWeight i):ℝ):ℂ)*b.repr v ν) • pekarHessianResponseColumn i)=_
   rw [smul_smul,←mul_assoc,hc,one_mul]
 
 private lemma pekarResponseEnergyEmbedding_fields_hasSum (u : PhononNumberFormGraph) :
     HasSum (fun i : Fin 3 ⊕ ℕ =>
       pekarElectronFockEnergyTensor (occupationFockHilbertBasis StrongCoupling.Pekar.hessianComplexBasis)
         (pekarHessianResponseColumn i) (ordinaryFieldHalfMap (StrongCoupling.Pekar.hessianComplexBasis i) u))
-      (pekarResponseEnergyEmbedding (weightedFieldVector StrongCoupling.Pekar.hessianComplexBasis StrongCoupling.Pekar.hessianEigenvalueWeight
-        (fun i => (pekarHessianEigenvalueWeight_pos i).le) StrongCoupling.Pekar.hessianEigenvalueWeight_hasSum.summable u)) := by
-  let V := weightedFieldVector StrongCoupling.Pekar.hessianComplexBasis StrongCoupling.Pekar.hessianEigenvalueWeight
-    (fun i => (pekarHessianEigenvalueWeight_pos i).le) StrongCoupling.Pekar.hessianEigenvalueWeight_hasSum.summable u
+      (pekarResponseEnergyEmbedding (weightedFieldVector StrongCoupling.Pekar.hessianComplexBasis StrongCoupling.Pekar.responseEigenvalueWeight
+        (fun i => (pekarResponseEigenvalueWeight_pos i).le) StrongCoupling.Pekar.responseEigenvalueWeight_hasSum.summable u)) := by
+  let V := weightedFieldVector StrongCoupling.Pekar.hessianComplexBasis StrongCoupling.Pekar.responseEigenvalueWeight
+    (fun i => (pekarResponseEigenvalueWeight_pos i).le) StrongCoupling.Pekar.responseEigenvalueWeight_hasSum.summable u
   have hs : HasSum (fun i => pekarResponseTensorIsometry
       (occupationFockHilbertBasis StrongCoupling.Pekar.hessianComplexBasis) i (V i))
       (pekarResponseEnergyEmbedding V) :=

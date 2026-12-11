@@ -322,9 +322,9 @@ def pekarChosenElectronRealResponse (η : F) : StrongCoupling.Analysis.Sobolev.R
 theorem pekarChosenElectronResponse_complex_gram (η ζ : F) :
     StrongCoupling.Pekar.electronSesq StrongCoupling.Pekar.centeredMinimizer StrongCoupling.Pekar.centeredMinimizer_mass StrongCoupling.Pekar.centeredMinimizer_energy
       (StrongCoupling.Pekar.electronResponse η) (StrongCoupling.Pekar.electronResponse ζ)=
-      ((inner ℝ η (StrongCoupling.Pekar.hessian ζ):ℝ):ℂ) := by
+      ((inner ℝ η (StrongCoupling.Pekar.responseOperator ζ):ℝ):ℂ) := by
   apply Complex.ext
-  · exact (StrongCoupling.Pekar.hessian_gram η ζ).symm
+  · exact (StrongCoupling.Pekar.responseOperator_gram η ζ).symm
   · simpa only [pekarChosenElectronRealResponse_toComplex,Complex.ofReal_im] using
       StrongCoupling.Pekar.electronSesq_real (pekarChosenElectronRealResponse η) (pekarChosenElectronRealResponse ζ)
 

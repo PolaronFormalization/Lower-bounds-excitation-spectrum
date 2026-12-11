@@ -36,13 +36,13 @@ variable (u : WeakSpace 1)
     (ψ : E → ℂ) (h3 : MemLp ψ 3 (volume : Measure E))
 
 /-- The Gram operator formed from the forcing and the reduced inverse. -/
-def hessianGramOperator : L²₃ →L[ℂ] L²₃ :=
+def responseGramOperator : L²₃ →L[ℂ] L²₃ :=
   (hessianElectronForcing ψ h3).adjoint.comp
     ((reducedInverseL2 u hmass henergy r hr hpos hu).comp (hessianElectronForcing ψ h3))
 
 /-- Its defining Gram identity uses the electron form and response. -/
-theorem hessianGramOperator_pairing (η ζ : L²₃) :
-    ⟪η, hessianGramOperator u hmass henergy r hr hpos hu ψ h3 ζ⟫_ℂ =
+theorem responseGramOperator_pairing (η ζ : L²₃) :
+    ⟪η, responseGramOperator u hmass henergy r hr hpos hu ψ h3 ζ⟫_ℂ =
       electronSesq u hmass henergy
         (hessianElectronResponse u hmass henergy r hr hpos hu ψ h3 η)
         (hessianElectronResponse u hmass henergy r hr hpos hu ψ h3 ζ) := by
@@ -58,37 +58,37 @@ theorem hessianGramOperator_pairing (η ζ : L²₃) :
         (hessianElectronResponse_mem u hmass henergy r hr hpos hu ψ h3 η)
       exact hs.symm
 
-lemma hessianGramOperator_diagonal (η : L²₃) :
-    ⟪η, hessianGramOperator u hmass henergy r hr hpos hu ψ h3 η⟫_ℂ =
+lemma responseGramOperator_diagonal (η : L²₃) :
+    ⟪η, responseGramOperator u hmass henergy r hr hpos hu ψ h3 η⟫_ℂ =
       (electronForm u (hessianElectronResponse u hmass henergy r hr hpos hu ψ h3 η) : ℂ) := by
-  rw [hessianGramOperator_pairing, electronSesq_self]
+  rw [responseGramOperator_pairing, electronSesq_self]
 
-lemma hessianGramOperator_hermitian (η ζ : L²₃) :
-    ⟪hessianGramOperator u hmass henergy r hr hpos hu ψ h3 η, ζ⟫_ℂ =
-      ⟪η, hessianGramOperator u hmass henergy r hr hpos hu ψ h3 ζ⟫_ℂ := by
+lemma responseGramOperator_hermitian (η ζ : L²₃) :
+    ⟪responseGramOperator u hmass henergy r hr hpos hu ψ h3 η, ζ⟫_ℂ =
+      ⟪η, responseGramOperator u hmass henergy r hr hpos hu ψ h3 ζ⟫_ℂ := by
   calc
-    _ = star ⟪ζ, hessianGramOperator u hmass henergy r hr hpos hu ψ h3 η⟫_ℂ :=
+    _ = star ⟪ζ, responseGramOperator u hmass henergy r hr hpos hu ψ h3 η⟫_ℂ :=
       (inner_conj_symm _ _).symm
     _ = _ := by
-      rw [hessianGramOperator_pairing, hessianGramOperator_pairing]
+      rw [responseGramOperator_pairing, responseGramOperator_pairing]
       exact electronSesq_conj_symm u hmass henergy _ _
 
-lemma hessianGramOperator_positive :
-    (hessianGramOperator u hmass henergy r hr hpos hu ψ h3).IsPositive := by
-  refine ⟨hessianGramOperator_hermitian u hmass henergy r hr hpos hu ψ h3, ?_⟩
+lemma responseGramOperator_positive :
+    (responseGramOperator u hmass henergy r hr hpos hu ψ h3).IsPositive := by
+  refine ⟨responseGramOperator_hermitian u hmass henergy r hr hpos hu ψ h3, ?_⟩
   intro η
-  change 0 ≤ (⟪hessianGramOperator u hmass henergy r hr hpos hu ψ h3 η, η⟫_ℂ).re
-  rw [hessianGramOperator_hermitian, hessianGramOperator_diagonal, Complex.ofReal_re]
+  change 0 ≤ (⟪responseGramOperator u hmass henergy r hr hpos hu ψ h3 η, η⟫_ℂ).re
+  rw [responseGramOperator_hermitian, responseGramOperator_diagonal, Complex.ofReal_re]
   exact electronForm_nonneg u hmass henergy _
 
-lemma hessianGramOperator_selfAdjoint :
-    IsSelfAdjoint (hessianGramOperator u hmass henergy r hr hpos hu ψ h3) :=
+lemma responseGramOperator_selfAdjoint :
+    IsSelfAdjoint (responseGramOperator u hmass henergy r hr hpos hu ψ h3) :=
   ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mpr
-    (hessianGramOperator_hermitian u hmass henergy r hr hpos hu ψ h3)
+    (responseGramOperator_hermitian u hmass henergy r hr hpos hu ψ h3)
 
 /-- Factorization of the Gram operator through the H¹ response. -/
-lemma hessianGramOperator_factorization :
-    hessianGramOperator u hmass henergy r hr hpos hu ψ h3 =
+lemma responseGramOperator_factorization :
+    responseGramOperator u hmass henergy r hr hpos hu ψ h3 =
       ((hessianElectronForcing ψ h3).adjoint.comp
         (coordinate 1 (MultiIndex.zero 1))).comp
           (hessianElectronResponse u hmass henergy r hr hpos hu ψ h3) := by
@@ -97,11 +97,11 @@ lemma hessianGramOperator_factorization :
   rfl
 
 /-- Compactness of the response implies compactness of the Gram operator. -/
-theorem isCompactOperator_hessianGramOperator
+theorem isCompactOperator_responseGramOperator
     (h1 : Integrable ψ (volume : Measure E)) (h2 : MemLp ψ 2 (volume : Measure E))
     (e : HilbertBasis ℕ ℂ L²₃) :
-    IsCompactOperator (hessianGramOperator u hmass henergy r hr hpos hu ψ h3) := by
-  rw [hessianGramOperator_factorization]
+    IsCompactOperator (responseGramOperator u hmass henergy r hr hpos hu ψ h3) := by
+  rw [responseGramOperator_factorization]
   let L : WeakSpace 1 →L[ℂ] L²₃ :=
     (hessianElectronForcing ψ h3).adjoint.comp
       (coordinate 1 (MultiIndex.zero 1))
