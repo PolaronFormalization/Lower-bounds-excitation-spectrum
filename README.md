@@ -64,6 +64,75 @@ The following table lists selected results formalized in addition to the main th
 | Quantitative concentration of low-energy fiber states near the Pekar orbit under a phonon number cutoff | [`quantitativeFiberOrbitConcentration`](ExcitationLowerBound/Concentration/FiberOrbitConcentration.lean#L300) |
 | Sharp energy comparison for the Gaussian lift from the fiber to the full electron–phonon space | [`sharpGaussianLiftBound`](ExcitationLowerBound/Gaussian/Energy/SharpGaussianLiftBound.lean#L315) |
 
+## Source structure
+
+The source files are organized into four main directories:
+
+| Directory | Mathematical content |
+| --- | --- |
+| [`MathPhys/`](MathPhys) | General analysis and mathematical quantum field theory. |
+| [`Froehlich/`](Froehlich) | Construction and properties of the Fröhlich Hamiltonians. |
+| [`StrongCoupling/`](StrongCoupling) | Additional general analysis and reusable classical and quantum strong-coupling theory. |
+| [`ExcitationLowerBound/`](ExcitationLowerBound) | Additional estimates and the proof of the lower-bound theorem. |
+
+The first two directories contain a fixed copy of the corresponding
+sources from [PolaronLibrary](https://github.com/PolaronFormalization/PolaronLibrary).
+The `StrongCoupling` library is independent of `ExcitationLowerBound`.
+
+<details>
+<summary><strong>Mathematical contents of MathPhys/</strong></summary>
+
+| Subdirectories | Mathematical content |
+| --- | --- |
+| [Operators](MathPhys/Analysis/Operators) | Unbounded operators, adjoints, self-adjointness and resolvents. |
+| [Forms](MathPhys/Analysis/Forms) | Quadratic forms, representation theorems and associated operators. |
+| [Spectral](MathPhys/Analysis/Spectral) | Spectra, eigenvalues, spectral bounds and ground-state energies. |
+| [Fourier](MathPhys/Analysis/Fourier), [Measure](MathPhys/Analysis/Measure), [Series](MathPhys/Analysis/Series), [Spaces](MathPhys/Analysis/Spaces) | Auxiliary results in functional analysis and integration theory. |
+| [Fock](MathPhys/QFT/Fock) | Bosonic Fock space, creation and annihilation operators, fields, second quantization and Weyl operators. |
+| [ParticleField](MathPhys/QFT/ParticleField) | Particle-field Hilbert spaces, kinetic energies and the Lee–Low–Pines transformation. |
+
+</details>
+
+<details>
+<summary><strong>Mathematical contents of Froehlich/</strong></summary>
+
+| Subdirectories | Mathematical content |
+| --- | --- |
+| [FormFactor](Froehlich/FormFactor), [Interaction](Froehlich/Interaction) | Fröhlich form factors, ultraviolet cutoffs and interaction estimates. |
+| [Full](Froehlich/Full) | Construction of the full Hamiltonian in position and momentum space, operator domains and cutoff convergence. |
+| [Fiber](Froehlich/Fiber) | Construction of the fiber Hamiltonians, operator domains, spectral properties and cutoff convergence. |
+| [Gross](Froehlich/Gross) | Estimates and identities for the Gross transformation. |
+| [Decomposition](Froehlich/Decomposition), [DirectIntegral](Froehlich/DirectIntegral) | Fiber decomposition of the full Hamiltonian. |
+| [Coupling](Froehlich/Coupling) | Nonnegative and signed coupling conventions and their equivalence. |
+
+</details>
+
+<details>
+<summary><strong>Mathematical contents of StrongCoupling/</strong></summary>
+
+| Subdirectories | Mathematical content |
+| --- | --- |
+| [Analysis](StrongCoupling/Analysis) | Sobolev spaces, Riesz potentials, compactness, spectral theory, harmonic oscillators and min–max principles. |
+| [Classical](StrongCoupling/Classical) | Pekar functionals, minimizers, regularity, uniqueness, stability, electronic spectral theory and Hessian. |
+| [Fock](StrongCoupling/Fock), [Hamiltonian](StrongCoupling/Hamiltonian) | Fock-space dilations, occupation representations, quadratic forms and strong-coupling Hamiltonians. |
+| [Bogoliubov](StrongCoupling/Bogoliubov) | Quadratic Hamiltonian, Bogoliubov transformation, unitary diagonalization and occupation energies. |
+| [Localization](StrongCoupling/Localization), [Spatial](StrongCoupling/Spatial) | Number localization, Fourier representations, spatial Fock-space and configuration-space estimates. |
+
+</details>
+
+<details>
+<summary><strong>Mathematical contents of ExcitationLowerBound/</strong></summary>
+
+| Subdirectories | Mathematical content |
+| --- | --- |
+| [Center](ExcitationLowerBound/Center), [Concentration](ExcitationLowerBound/Concentration), [Moments](ExcitationLowerBound/Moments) | Collective center, empirical observables and concentration near the Pekar orbit. |
+| [Coherent](ExcitationLowerBound/Coherent), [Tube](ExcitationLowerBound/Tube), [Envelope](ExcitationLowerBound/Envelope) | Coherent-state estimates and configuration-space localization. |
+| [Gaussian](ExcitationLowerBound/Gaussian), [Lift](ExcitationLowerBound/Lift), [Response](ExcitationLowerBound/Response) | Gaussian lift, its sharp energy cost and center-response estimates. |
+| [Ground](ExcitationLowerBound/Ground), [Electron](ExcitationLowerBound/Electron), [Fluctuation](ExcitationLowerBound/Fluctuation), [Projection](ExcitationLowerBound/Projection), [Comparison](ExcitationLowerBound/Comparison) | Centered condensation, fluctuation cutoff, electronic projection and quadratic comparison. |
+| [Trial.lean](ExcitationLowerBound/Trial.lean), [Reduction.lean](ExcitationLowerBound/Reduction.lean), [Main.lean](ExcitationLowerBound/Main.lean) | Trial-space maps, uniform variational reduction and main theorems. |
+
+</details>
+
 ## The main theorem in Lean
 
 The main result is formalized in
@@ -515,75 +584,6 @@ Thus `occupationLevel` enumerates the internal excitation energies
 below one in nondecreasing order, counting multiplicities.
 Since the enumeration starts at zero, `occupationLevel (n - 1)`
 represents $\Lambda_n$ in the main theorem.
-
-## Source structure
-
-The source files are organized into four main directories:
-
-| Directory | Mathematical content |
-| --- | --- |
-| [`MathPhys/`](MathPhys) | General analysis and mathematical quantum field theory. |
-| [`Froehlich/`](Froehlich) | Construction and properties of the Fröhlich Hamiltonians. |
-| [`StrongCoupling/`](StrongCoupling) | Additional general analysis and reusable classical and quantum strong-coupling theory. |
-| [`ExcitationLowerBound/`](ExcitationLowerBound) | Additional estimates and the proof of the lower-bound theorem. |
-
-The first two directories contain a fixed copy of the corresponding
-sources from [PolaronLibrary](https://github.com/PolaronFormalization/PolaronLibrary).
-The `StrongCoupling` library is independent of `ExcitationLowerBound`.
-
-<details>
-<summary><strong>Mathematical contents of MathPhys/</strong></summary>
-
-| Subdirectories | Mathematical content |
-| --- | --- |
-| [Operators](MathPhys/Analysis/Operators) | Unbounded operators, adjoints, self-adjointness and resolvents. |
-| [Forms](MathPhys/Analysis/Forms) | Quadratic forms, representation theorems and associated operators. |
-| [Spectral](MathPhys/Analysis/Spectral) | Spectra, eigenvalues, spectral bounds and ground-state energies. |
-| [Fourier](MathPhys/Analysis/Fourier), [Measure](MathPhys/Analysis/Measure), [Series](MathPhys/Analysis/Series), [Spaces](MathPhys/Analysis/Spaces) | Auxiliary results in functional analysis and integration theory. |
-| [Fock](MathPhys/QFT/Fock) | Bosonic Fock space, creation and annihilation operators, fields, second quantization and Weyl operators. |
-| [ParticleField](MathPhys/QFT/ParticleField) | Particle-field Hilbert spaces, kinetic energies and the Lee–Low–Pines transformation. |
-
-</details>
-
-<details>
-<summary><strong>Mathematical contents of Froehlich/</strong></summary>
-
-| Subdirectories | Mathematical content |
-| --- | --- |
-| [FormFactor](Froehlich/FormFactor), [Interaction](Froehlich/Interaction) | Fröhlich form factors, ultraviolet cutoffs and interaction estimates. |
-| [Full](Froehlich/Full) | Construction of the full Hamiltonian in position and momentum space, operator domains and cutoff convergence. |
-| [Fiber](Froehlich/Fiber) | Construction of the fiber Hamiltonians, operator domains, spectral properties and cutoff convergence. |
-| [Gross](Froehlich/Gross) | Estimates and identities for the Gross transformation. |
-| [Decomposition](Froehlich/Decomposition), [DirectIntegral](Froehlich/DirectIntegral) | Fiber decomposition of the full Hamiltonian. |
-| [Coupling](Froehlich/Coupling) | Nonnegative and signed coupling conventions and their equivalence. |
-
-</details>
-
-<details>
-<summary><strong>Mathematical contents of StrongCoupling/</strong></summary>
-
-| Subdirectories | Mathematical content |
-| --- | --- |
-| [Analysis](StrongCoupling/Analysis) | Sobolev spaces, Riesz potentials, compactness, spectral theory, harmonic oscillators and min–max principles. |
-| [Classical](StrongCoupling/Classical) | Pekar functionals, minimizers, regularity, uniqueness, stability, electronic spectral theory and Hessian. |
-| [Fock](StrongCoupling/Fock), [Hamiltonian](StrongCoupling/Hamiltonian) | Fock-space dilations, occupation representations, quadratic forms and strong-coupling Hamiltonians. |
-| [Bogoliubov](StrongCoupling/Bogoliubov) | Quadratic Hamiltonian, Bogoliubov transformation, unitary diagonalization and occupation energies. |
-| [Localization](StrongCoupling/Localization), [Spatial](StrongCoupling/Spatial) | Number localization, Fourier representations, spatial Fock-space and configuration-space estimates. |
-
-</details>
-
-<details>
-<summary><strong>Mathematical contents of ExcitationLowerBound/</strong></summary>
-
-| Subdirectories | Mathematical content |
-| --- | --- |
-| [Center](ExcitationLowerBound/Center), [Concentration](ExcitationLowerBound/Concentration), [Moments](ExcitationLowerBound/Moments) | Collective center, empirical observables and concentration near the Pekar orbit. |
-| [Coherent](ExcitationLowerBound/Coherent), [Tube](ExcitationLowerBound/Tube), [Envelope](ExcitationLowerBound/Envelope) | Coherent-state estimates and configuration-space localization. |
-| [Gaussian](ExcitationLowerBound/Gaussian), [Lift](ExcitationLowerBound/Lift), [Response](ExcitationLowerBound/Response) | Gaussian lift, its sharp energy cost and center-response estimates. |
-| [Ground](ExcitationLowerBound/Ground), [Electron](ExcitationLowerBound/Electron), [Fluctuation](ExcitationLowerBound/Fluctuation), [Projection](ExcitationLowerBound/Projection), [Comparison](ExcitationLowerBound/Comparison) | Centered condensation, fluctuation cutoff, electronic projection and quadratic comparison. |
-| [Trial.lean](ExcitationLowerBound/Trial.lean), [Reduction.lean](ExcitationLowerBound/Reduction.lean), [Main.lean](ExcitationLowerBound/Main.lean) | Trial-space maps, uniform variational reduction and main theorems. |
-
-</details>
 
 ## Build and verification
 
