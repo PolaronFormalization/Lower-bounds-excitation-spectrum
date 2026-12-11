@@ -1,4 +1,4 @@
-# Lower bounds on the excitation spectrum of the strongly coupled polaron
+# Lean 4: Lower bounds on the excitation spectrum of the strongly coupled polaron
 
 [![Lean verification](https://github.com/PolaronFormalization/Lower-bounds-excitation-spectrum/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/PolaronFormalization/Lower-bounds-excitation-spectrum/actions/workflows/verify.yml)
 
@@ -31,9 +31,7 @@ H_\alpha(P)=(P-P_f)^2+\alpha^{-2}N-\alpha^{-1}\Phi(\widehat v),
 $$
 
 The Hamiltonian is defined as a self-adjoint operator through its
-quadratic form.
-
-In [`ExcitationLowerBound.excitation_lower_bound`](ExcitationLowerBound/Main.lean), we prove the following theorem:
+quadratic form. We prove the following theorem:
 
 There exist constants $C>0$ and $\alpha_0\geq1$ such that, for every
 $n\geq1$ and $\alpha\geq\alpha_0$,
