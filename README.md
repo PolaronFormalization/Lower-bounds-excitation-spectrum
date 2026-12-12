@@ -79,7 +79,6 @@ The source files are organized into four main directories:
 
 The first two directories contain a fixed copy of the corresponding
 sources from [PolaronLibrary](https://github.com/PolaronFormalization/PolaronLibrary).
-The `StrongCoupling` library is independent of `ExcitationLowerBound`.
 
 <details>
 <summary><strong>Mathematical contents of MathPhys/</strong></summary>
