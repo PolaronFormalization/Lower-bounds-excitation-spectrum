@@ -31,7 +31,9 @@ H_\alpha(P)=(P-P_f)^2+\alpha^{-2}N-\alpha^{-1}\Phi(\widehat v),
 $$
 
 The Hamiltonian is defined as a self-adjoint operator through its
-quadratic form. We prove the following theorem for the zero momenum fiber:
+quadratic form.
+
+We prove the following theorem for the zero momenum fiber:
 
 There exist constants $C>0$ and $\alpha_0\geq1$ such that, for every
 $n\geq1$ and $\alpha\geq\alpha_0$,
