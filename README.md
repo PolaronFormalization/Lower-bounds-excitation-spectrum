@@ -497,7 +497,7 @@ and the corresponding series representation by
 The kernel of the Pekar Hessian is
 
 $$
-\ker(I-K)=\mathrm{span}\{\partial_1\phi,\partial_2\phi,\partial_3\phi\},
+\ker(I-K)=\mathrm{span} \lbrace \partial_1\phi,\partial_2\phi,\partial_3\phi \rbrace,
 $$
 
 as characterized in
