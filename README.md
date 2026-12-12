@@ -359,7 +359,7 @@ identifies `electronEnergy` with the Pekar–Choquard functional
 
 $$
 \mathcal K(u)=\int|\nabla u(x)|^2\ dx
--\frac{1}{4\pi}\iint\frac{|u(x)|^2|u(y)|^2}{|x-y|}\ dx\,dy.
+-\frac{1}{4\pi}\iint\frac{|u(x)|^2|u(y)|^2}{|x-y|}\ dx\ dy.
 $$
 
 Thus `massEnergy 1` is the Pekar energy
